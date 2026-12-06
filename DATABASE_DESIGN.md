@@ -358,19 +358,21 @@ CHECK (
 
 ### 5.6 Unique Category Allocation
 
-Satu kategori hanya boleh memiliki satu alokasi dalam satu bulan.
+Index unik parsial berikut memastikan setiap kategori hanya memiliki satu alokasi per budget bulanan dan setiap budget bulanan hanya memiliki satu alokasi Savings.
 
 ```sql
-UNIQUE (monthly_budget_id, category_id)
+CREATE UNIQUE INDEX unique_category_allocation
+ON budget_allocations (monthly_budget_id, category_id)
+WHERE allocation_type = 'category';
 ```
 
-Untuk memastikan satu Savings per bulan, gunakan unique partial index:
-
 ```sql
-CREATE UNIQUE INDEX unique_monthly_savings
+CREATE UNIQUE INDEX unique_savings_allocation
 ON budget_allocations (monthly_budget_id)
 WHERE allocation_type = 'savings';
 ```
+
+Index pertama hanya berlaku untuk baris dengan `allocation_type = 'category'`, sehingga kombinasi budget dan kategori tidak dapat diduplikasi. Index kedua hanya berlaku untuk baris Savings, sehingga satu budget tidak dapat memiliki lebih dari satu alokasi Savings.
 
 ### 5.7 Foreign Key
 
