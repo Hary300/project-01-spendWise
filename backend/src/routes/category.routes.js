@@ -1,15 +1,73 @@
 import express from 'express';
 import pool from '../config/database.js';
+import authenticateToken from '../middleware/auth.middleware.js';
 
 const router = express.Router();
 
-router.get('/:monthlyBudgetId', async (req, res) => {
+router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
+  try {
+    const monthlyBudgetId = Number(req.params.monthlyBudgetId);
+    if (!Number.isInteger(monthlyBudgetId) || monthlyBudgetId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid monthly budget id',
+      });
+    }
+
+    const budgetOwnershipCheck = await pool.query(
+      'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+      [monthlyBudgetId, req.user.userId]
+    );
+
+    if (budgetOwnershipCheck.rows.length === 0) {
+      return res.status(404).json({
+        message: 'Monthly budget not found',
+      });
+    }
+
+    const { name } = req.body;
+    if (!name.trim()) {
+      return res.status(400).json({
+        message: 'Category name is required',
+      });
+    }
+
+    const result = await pool.query(
+      'INSERT INTO categories(monthly_budget_id, name) VALUES ($1, $2) RETURNING id, monthly_budget_id, name',
+      [monthlyBudgetId, name]
+    );
+
+    const category = result.rows[0];
+    return res.status(201).json({
+      message: 'Category created successfully',
+      category,
+    });
+  } catch (error) {
+    console.error('Failed to create category', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
+
+router.get('/:monthlyBudgetId', authenticateToken, async (req, res) => {
   try {
     const monthlyBudgetId = Number(req.params.monthlyBudgetId);
 
     if (!Number.isInteger(monthlyBudgetId) || monthlyBudgetId <= 0) {
       return res.status(400).json({
-        message: 'Invalid monthly budget ID',
+        message: 'Invalid monthly budget id',
+      });
+    }
+
+    const budgetOwnershipCheck = await pool.query(
+      'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+      [monthlyBudgetId, req.user.userId]
+    );
+
+    if (budgetOwnershipCheck.rows.length === 0) {
+      return res.status(404).json({
+        message: 'Monthly budget not found',
       });
     }
 
@@ -18,15 +76,81 @@ router.get('/:monthlyBudgetId', async (req, res) => {
       [monthlyBudgetId]
     );
 
-    res.status(200).json({
+    return res.status(200).json({
       categories: result.rows,
     });
   } catch (error) {
     console.error('Failed to fetch categories: ', error);
-    res.status(500).json({
+
+    return res.status(500).json({
       message: 'Internal server error',
     });
   }
 });
+
+router.put(
+  '/:monthlyBudgetId/:categoryId',
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const monthlyBudgetId = Number(req.params.monthlyBudgetId);
+      const categoryId = Number(req.params.categoryId);
+
+      if (
+        !Number.isInteger(monthlyBudgetId) ||
+        !Number.isInteger(categoryId) ||
+        monthlyBudgetId <= 0 ||
+        categoryId <= 0
+      ) {
+        return res.status(400).json({
+          message: 'Invalid monthly budget id or category id',
+        });
+      }
+
+      const budgetOwnershipCheck = await pool.query(
+        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        [monthlyBudgetId, req.user.userId]
+      );
+
+      if (budgetOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Monthly budget not found',
+        });
+      }
+
+      const { name } = req.body;
+
+      if (typeof name !== 'string' || !name.trim()) {
+        return res.status(400).json({
+          message: 'Category name is required',
+        });
+      }
+
+      const result = await pool.query(
+        'UPDATE categories SET name = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, name',
+        [name.trim(), categoryId, monthlyBudgetId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Category not found',
+        });
+      }
+
+      const updatedCategory = result.rows[0];
+
+      return res.status(200).json({
+        message: 'Category is updated successfully',
+        updatedCategory,
+      });
+    } catch (error) {
+      console.error('Failed to update: ', error);
+
+      return res.status(500).json({
+        message: 'Internal server error',
+      });
+    }
+  }
+);
 
 export default router;
