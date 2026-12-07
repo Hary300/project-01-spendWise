@@ -127,7 +127,7 @@ router.put(
       }
 
       const result = await pool.query(
-        'UPDATE categories SET name = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, name',
+        'UPDATE categories SET name = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, monthly_budget_id, name',
         [name.trim(), categoryId, monthlyBudgetId]
       );
 
@@ -145,6 +145,62 @@ router.put(
       });
     } catch (error) {
       console.error('Failed to update: ', error);
+
+      return res.status(500).json({
+        message: 'Internal server error',
+      });
+    }
+  }
+);
+
+router.delete(
+  '/:monthlyBudgetId/:categoryId',
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const monthlyBudgetId = Number(req.params.monthlyBudgetId);
+      const categoryId = Number(req.params.categoryId);
+
+      if (
+        !Number.isInteger(monthlyBudgetId) ||
+        !Number.isInteger(categoryId) ||
+        monthlyBudgetId <= 0 ||
+        categoryId <= 0
+      ) {
+        return res.status(400).json({
+          message: 'Invalid monthly budget id or category id',
+        });
+      }
+
+      const budgetOwnershipCheck = await pool.query(
+        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        [monthlyBudgetId, req.user.userId]
+      );
+
+      if (budgetOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Monthly budget not found',
+        });
+      }
+
+      const result = await pool.query(
+        'DELETE FROM categories WHERE id = $1 AND monthly_budget_id = $2 RETURNING id, monthly_budget_id, name',
+        [categoryId, monthlyBudgetId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Category not found',
+        });
+      }
+
+      const deletedCategory = result.rows[0];
+      return res.status(200).json({
+        message: 'Category deleted successfully',
+        deletedCategory,
+      });
+    } catch (error) {
+      console.error('Failed to delete: ', error);
 
       return res.status(500).json({
         message: 'Internal server error',
