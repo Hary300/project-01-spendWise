@@ -127,7 +127,7 @@ router.put(
       }
 
       const result = await pool.query(
-        'UPDATE categories SET name = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, monthly_budget_id, name',
+        'UPDATE categories SET name = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, monthly_budget_id, name, updated_at',
         [name.trim(), categoryId, monthlyBudgetId]
       );
 

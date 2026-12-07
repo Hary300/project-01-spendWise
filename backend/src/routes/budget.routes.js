@@ -16,7 +16,11 @@ router.post('/', authenticateToken, async (req, res) => {
       });
     }
 
-    if (typeof total_budget !== 'number' || total_budget < 0) {
+    if (
+      typeof total_budget !== 'number' ||
+      !Number.isFinite(total_budget) ||
+      total_budget < 0
+    ) {
       return res.status(400).json({
         message: 'Total budget must be a non-negative number',
       });
@@ -85,9 +89,55 @@ router.get('/:month', authenticateToken, async (req, res) => {
   }
 });
 
-export default router;
+router.put('/:budgetId', authenticateToken, async (req, res) => {
+  try {
+    const budgetId = Number(req.params.budgetId);
+    const { total_budget } = req.body;
 
-// const result = await pool.query(
-//       'UPDATE monthly_budgets SET total_budget = $1 WHERE user_id = $2 AND month = $3 RETURNING id, month, total_budget',
-//       [total_budget, req.user.userId, monthDate]
-//     );
+    if (!Number.isInteger(budgetId) || budgetId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid monthly budget id',
+      });
+    }
+
+    if (
+      typeof total_budget !== 'number' ||
+      !Number.isFinite(total_budget) ||
+      total_budget < 0
+    ) {
+      return res.status(400).json({
+        message: 'Total budget must be a non-negative number',
+      });
+    }
+
+    const budgetOwnershipCheck = await pool.query(
+      'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+      [budgetId, req.user.userId]
+    );
+
+    if (budgetOwnershipCheck.rows.length === 0) {
+      return res.status(404).json({
+        message: 'Monthly budget not found',
+      });
+    }
+
+    const result = await pool.query(
+      'UPDATE monthly_budgets SET total_budget = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND user_id = $3 RETURNING id, month, total_budget, updated_at',
+      [total_budget, budgetId, req.user.userId]
+    );
+
+    const updatedBudget = result.rows[0];
+    return res.status(200).json({
+      message: 'Monthly budget updated successfully',
+      updatedBudget,
+    });
+  } catch (error) {
+    console.error('Failed to update budget: ', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
+
+export default router;
