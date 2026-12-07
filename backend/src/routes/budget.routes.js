@@ -50,10 +50,111 @@ router.post('/', authenticateToken, async (req, res) => {
   }
 });
 
+router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
+  try {
+    const budgetId = Number(req.params.budgetId);
+    const { month } = req.body;
+
+    if (!Number.isInteger(budgetId) || budgetId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid monthly budget id',
+      });
+    }
+
+    const monthRegex = /^[1-9]\d{3}-(0[0-9]|1[0-2])$/;
+    if (!monthRegex.test(month)) {
+      return res.status(400).json({
+        message: 'Invalid month format. Use YYYY-MM',
+      });
+    }
+
+    const sourceBudget = await pool.query(
+      'SELECT id, user_id, month, total_budget FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+      [budgetId, req.user.userId]
+    );
+
+    if (sourceBudget.rows.length === 0) {
+      return res.status(404).json({
+        message: 'Source budget not found',
+      });
+    }
+
+    const source = sourceBudget.rows[0];
+
+    if (source.month.slice(0, 7) === month) {
+      return res.status(400).json({
+        message: 'Cannot copy budget to the same month',
+      });
+    }
+
+    const targetBudget = await pool.query(
+      'SELECT id FROM monthly_budgets WHERE month = $1 AND user_id = $2',
+      [`${month}-01`, req.user.userId]
+    );
+
+    if (targetBudget.rows.length > 0) {
+      return res.status(409).json({
+        message: 'Monthly budget already exists',
+      });
+    }
+
+    const newBudget = await pool.query(
+      'INSERT INTO monthly_budgets (user_id, month, total_budget VALUE ($1, $2, $3) RETURNING id, user_id, month, total_budget',
+      [req.user.userId, `${month}-01`, source.total_budget]
+    );
+
+    const copiedBudget = newBudget.rows[0];
+
+    const sourceCategories = await pool.query(
+      'SELECT id, name FROM categories WHERE monthly_budget_id = $1',
+      [source.id]
+    );
+
+    const categoryMap = new Map();
+
+    for (const category of sourceCategories.rows) {
+      const newCategory = await pool.query(
+        'SELECT INTO categories (monthly_budget_id, name) VALUES ($1, $2) RETURNING id',
+        [copiedBudget.id, category.name]
+      );
+
+      categoryMap.set(category.id, newCategory.rows[0].id);
+    }
+  } catch (error) {
+    console.error('Failed to copy budget: ', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+
+  const sourceAllocations = await pool.query(
+    'SELECT category_id, allocation_type, amount FROM budget_allocations WHERE monthly_budget_id = $1',
+    [source.id]
+  );
+
+  for (const allocation of sourceAllocations.rows) {
+    const newCategoryId = allocation.category_id
+      ? categoryMap.get(allocation.category_id)
+      : null;
+
+    const newAllocation = await pool.query(
+      'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, $2, $3, $4, $5) RETURNING monthly_budget_id, category_id, allocation_type, amount, total_spent',
+      [
+        copiedBudget.id,
+        newCategoryId,
+        allocation.allocation_type,
+        allocation.amount,
+        0,
+      ]
+    );
+  }
+});
+
 router.get('/:month', authenticateToken, async (req, res) => {
   try {
     const month = req.params.month;
-    const monthRegex = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/;
+    const monthRegex = /^[1-9]\d{3}-(0[0-9]|1[0-2])$/;
 
     if (!monthRegex.test(month)) {
       return res.status(400).json({
