@@ -51,6 +51,8 @@ router.post('/', authenticateToken, async (req, res) => {
 });
 
 router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
+  let client;
+  let transactionStarted = false;
   try {
     const budgetId = Number(req.params.budgetId);
     const { month } = req.body;
@@ -68,12 +70,18 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
       });
     }
 
-    const sourceBudget = await pool.query(
-      'SELECT id, user_id, month, total_budget FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+    client = await pool.connect();
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
+    transactionStarted = true;
+
+    const sourceBudget = await client.query(
+      `SELECT id, user_id, TO_CHAR(month, 'YYYY-MM') AS month, total_budget FROM monthly_budgets WHERE id = $1 AND user_id = $2`,
       [budgetId, req.user.userId]
     );
 
     if (sourceBudget.rows.length === 0) {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
       return res.status(404).json({
         message: 'Source budget not found',
       });
@@ -81,33 +89,35 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
 
     const source = sourceBudget.rows[0];
 
-    if (source.month.slice(0, 7) === month) {
+    if (source.month === month) {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
       return res.status(400).json({
         message: 'Cannot copy budget to the same month',
       });
     }
 
-    const targetBudget = await pool.query(
+    const targetBudget = await client.query(
       'SELECT id FROM monthly_budgets WHERE month = $1 AND user_id = $2',
       [`${month}-01`, req.user.userId]
     );
 
     if (targetBudget.rows.length > 0) {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
       return res.status(409).json({
         message: 'Monthly budget already exists',
       });
     }
 
-    const client = await pool.connect();
-
-    const newBudget = await pool.query(
+    const newBudget = await client.query(
       'INSERT INTO monthly_budgets (user_id, month, total_budget) VALUES ($1, $2, $3) RETURNING id, user_id, month, total_budget',
       [req.user.userId, `${month}-01`, source.total_budget]
     );
 
     const copiedBudget = newBudget.rows[0];
 
-    const sourceCategories = await pool.query(
+    const sourceCategories = await client.query(
       'SELECT id, name FROM categories WHERE monthly_budget_id = $1',
       [source.id]
     );
@@ -115,7 +125,7 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
     const categoryMap = new Map();
 
     for (const category of sourceCategories.rows) {
-      const newCategory = await pool.query(
+      const newCategory = await client.query(
         'INSERT INTO categories (monthly_budget_id, name) VALUES ($1, $2) RETURNING id',
         [copiedBudget.id, category.name]
       );
@@ -123,7 +133,7 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
       categoryMap.set(category.id, newCategory.rows[0].id);
     }
 
-    const sourceAllocations = await pool.query(
+    const sourceAllocations = await client.query(
       'SELECT category_id, allocation_type, amount FROM budget_allocations WHERE monthly_budget_id = $1',
       [source.id]
     );
@@ -133,8 +143,8 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
         ? categoryMap.get(allocation.category_id)
         : null;
 
-      const newAllocation = await pool.query(
-        'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, $2, $3, $4, $5) RETURNING monthly_budget_id, category_id, allocation_type, amount, total_spent',
+      await client.query(
+        'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, $2, $3, $4, $5)',
         [
           copiedBudget.id,
           newCategoryId,
@@ -144,12 +154,38 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
         ]
       );
     }
+
+    await client.query('COMMIT');
+    transactionStarted = false;
+
+    return res.status(201).json({
+      message: 'Budget copied successfully',
+      monthlyBudget: copiedBudget,
+    });
   } catch (error) {
     console.error('Failed to copy budget: ', error);
+
+    if (client && transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackError) {
+        console.error('Rollback error: ', rollbackError);
+      }
+    }
+
+    if (error.code === '23505') {
+      return res.status(409).json({
+        message: 'Monthly budget already exists',
+      });
+    }
 
     return res.status(500).json({
       message: 'Internal server error',
     });
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 });
 
