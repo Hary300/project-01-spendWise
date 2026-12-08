@@ -3,6 +3,7 @@ import 'dotenv/config';
 import authRoutes from './routes/auth.routes.js';
 import categoryRoutes from './routes/category.routes.js';
 import budgetRoutes from './routes/budget.routes.js';
+import allocationRoutes from './routes/allocation.routes.js';
 
 const app = express();
 app.use(express.json());
@@ -27,6 +28,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 
 app.use('/api/budgets', budgetRoutes);
+
+app.use('/api/allocations', allocationRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

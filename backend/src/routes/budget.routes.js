@@ -5,6 +5,8 @@ import authenticateToken from '../middleware/auth.middleware.js';
 const router = express.Router();
 
 router.post('/', authenticateToken, async (req, res) => {
+  let client;
+  let transactionStarted = false;
   try {
     const { month, total_budget } = req.body;
 
@@ -26,19 +28,40 @@ router.post('/', authenticateToken, async (req, res) => {
       });
     }
 
+    client = await pool.connect();
+    await client.query('BEGIN');
+    transactionStarted = true;
+
     const monthDate = `${month}-01`;
-    const result = await pool.query(
+    const result = await client.query(
       'INSERT INTO monthly_budgets (month, total_budget, user_id) VALUES ($1, $2, $3) RETURNING id, month, total_budget',
       [monthDate, total_budget, req.user.userId]
     );
 
     const budget = result.rows[0];
+
+    await client.query(
+      `INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, NULL, 'savings', 0, 0)`,
+      [budget.id]
+    );
+
+    await client.query('COMMIT');
+    transactionStarted = false;
+
     return res.status(201).json({
       message: 'Monthly budget created successfully',
       budget,
     });
   } catch (error) {
     console.error('Create budget error: ', error);
+    if (client && transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+        transactionStarted = false;
+      } catch (rollbackError) {
+        console.error('Rollback error: ', rollbackError);
+      }
+    }
     if (error.code === '23505') {
       return res.status(409).json({
         message: 'Monthly budget already exists',
@@ -47,6 +70,10 @@ router.post('/', authenticateToken, async (req, res) => {
     return res.status(500).json({
       message: 'Internal server error',
     });
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 });
 
@@ -168,6 +195,7 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
     if (client && transactionStarted) {
       try {
         await client.query('ROLLBACK');
+        transactionStarted = false;
       } catch (rollbackError) {
         console.error('Rollback error: ', rollbackError);
       }
