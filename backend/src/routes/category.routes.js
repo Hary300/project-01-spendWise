@@ -88,7 +88,7 @@ router.get('/:monthlyBudgetId', authenticateToken, async (req, res) => {
   }
 });
 
-router.put(
+router.patch(
   '/:monthlyBudgetId/:categoryId',
   authenticateToken,
   async (req, res) => {

@@ -256,7 +256,7 @@ router.get('/:month', authenticateToken, async (req, res) => {
   }
 });
 
-router.put('/:budgetId', authenticateToken, async (req, res) => {
+router.patch('/:budgetId', authenticateToken, async (req, res) => {
   try {
     const budgetId = Number(req.params.budgetId);
     const { total_budget } = req.body;

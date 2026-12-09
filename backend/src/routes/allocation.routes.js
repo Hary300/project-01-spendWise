@@ -136,7 +136,7 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
   }
 });
 
-router.put(
+router.patch(
   '/:monthlyBudgetId/:allocationId',
   authenticateToken,
   async (req, res) => {
