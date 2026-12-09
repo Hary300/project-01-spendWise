@@ -136,4 +136,109 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
   }
 });
 
+router.put(
+  '/:monthlyBudgetId/:allocationId',
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const monthlyBudgetId = Number(req.params.monthlyBudgetId);
+      const allocationId = Number(req.params.allocationId);
+
+      if (
+        !Number.isInteger(monthlyBudgetId) ||
+        !Number.isInteger(allocationId) ||
+        monthlyBudgetId <= 0 ||
+        allocationId <= 0
+      ) {
+        return res.status(400).json({
+          message: 'Invalid monthly budget id or allocation id',
+        });
+      }
+
+      const budgetOwnershipCheck = await pool.query(
+        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        [monthlyBudgetId, req.user.userId]
+      );
+
+      if (budgetOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Monthly budget not found',
+        });
+      }
+
+      const { amount } = req.body;
+      if (
+        typeof amount !== 'number' ||
+        !Number.isFinite(amount) ||
+        amount < 0
+      ) {
+        return res.status(400).json({
+          message: 'Amount must be a non-negative number',
+        });
+      }
+
+      const allocationOwnershipCheck = await pool.query(
+        'SELECT id, total_spent FROM budget_allocations WHERE id = $1 AND monthly_budget_id = $2',
+        [allocationId, monthlyBudgetId]
+      );
+
+      if (allocationOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Allocation not found',
+        });
+      }
+
+      const totalSpent = Number(allocationOwnershipCheck.rows[0].total_spent);
+
+      if (amount < totalSpent) {
+        return res.status(400).json({
+          message: 'New allocation cannot be less than total spent',
+        });
+      }
+
+      const totalBudgetResult = await pool.query(
+        'SELECT total_budget FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        [monthlyBudgetId, req.user.userId]
+      );
+
+      const totalBudget = Number(totalBudgetResult.rows[0].total_budget);
+
+      const totalAmountAllocationsResult = await pool.query(
+        'SELECT amount FROM budget_allocations WHERE id != $1 AND monthly_budget_id = $2',
+        [allocationId, monthlyBudgetId]
+      );
+
+      const totalAmountAllocations =
+        totalAmountAllocationsResult.rows.reduce(
+          (acc, curr) => Number(curr.amount) + acc,
+          0
+        ) + amount;
+
+      if (totalAmountAllocations > totalBudget) {
+        return res.status(400).json({
+          message: 'Total allocations cannot exceed monthly budget',
+        });
+      }
+
+      const result = await pool.query(
+        'UPDATE budget_allocations SET amount = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, monthly_budget_id, category_id, allocation_type, amount',
+        [amount, allocationId, monthlyBudgetId]
+      );
+
+      const updatedAllocation = result.rows[0];
+
+      return res.status(200).json({
+        message: 'Budget allocation updated successfully',
+        updatedAllocation,
+      });
+    } catch (error) {
+      console.error('Failed to update allocation', error);
+
+      return res.status(500).json({
+        message: 'Internal server error',
+      });
+    }
+  }
+);
+
 export default router;
