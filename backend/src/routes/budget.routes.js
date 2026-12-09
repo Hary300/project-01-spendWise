@@ -307,4 +307,96 @@ router.patch('/:budgetId', authenticateToken, async (req, res) => {
   }
 });
 
+router.get('/:month/summary', authenticateToken, async (req, res) => {
+  try {
+    const monthRegex = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/;
+    const month = req.params.month;
+    if (!monthRegex.test(month)) {
+      return res.status(400).json({
+        message: 'Invalid month format. Use YYYY-MM',
+      });
+    }
+
+    const monthDate = `${month}-01`;
+
+    const budgetOwnershipCheck = await pool.query(
+      'SELECT id, month, total_budget FROM monthly_budgets WHERE month = $1 AND user_id = $2',
+      [monthDate, req.user.userId]
+    );
+
+    if (budgetOwnershipCheck.rows.length === 0) {
+      return res.status(404).json({
+        message: 'Monthly budget not found',
+      });
+    }
+
+    const monthlyBudgetId = budgetOwnershipCheck.rows[0].id;
+    const totalBudget = Number(budgetOwnershipCheck.rows[0].total_budget);
+
+    const allocationsResult = await pool.query(
+      'SELECT allocation_type, amount, total_spent, category_id, c.name AS category_name FROM budget_allocations LEFT JOIN categories AS c ON budget_allocations.category_id = c.id WHERE budget_allocations.monthly_budget_id = $1',
+      [monthlyBudgetId]
+    );
+
+    const allocations = allocationsResult.rows;
+
+    const totalAllocated = allocations.reduce(
+      (acc, curr) => Number(curr.amount) + acc,
+      0
+    );
+
+    const totalSpent = allocations.reduce(
+      (acc, curr) =>
+        curr.allocation_type === 'category'
+          ? Number(curr.total_spent) + acc
+          : acc,
+      0
+    );
+
+    const savingsAllocation = allocations.find(
+      (allocation) => allocation.allocation_type === 'savings'
+    );
+
+    if (!savingsAllocation) {
+      throw new Error('Savings allocation not found');
+    }
+
+    const plannedSavings = Number(savingsAllocation.amount);
+
+    const remainingBudget = totalBudget - totalSpent;
+
+    const categories = allocations.filter(
+      (allocation) => allocation.allocation_type === 'category'
+    );
+
+    const categorySummaries = categories.map((category) => {
+      const amount = Number(category.amount);
+      const categorySpent = Number(category.total_spent);
+      const remaining = amount - categorySpent;
+      return {
+        categoryName: category.category_name,
+        amount,
+        categorySpent,
+        remaining,
+      };
+    });
+
+    return res.status(200).json({
+      message: 'Dashboard summary retrieved successfully',
+      totalBudget,
+      totalAllocated,
+      totalSpent,
+      plannedSavings,
+      remainingBudget,
+      categorySummaries,
+    });
+  } catch (error) {
+    console.error('Failed to fetch summary: ', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
+
 export default router;
