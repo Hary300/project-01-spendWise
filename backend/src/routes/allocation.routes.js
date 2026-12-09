@@ -303,4 +303,84 @@ router.delete(
   }
 );
 
+router.patch(
+  '/:monthlyBudgetId/:allocationId/spending',
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const monthlyBudgetId = Number(req.params.monthlyBudgetId);
+      const allocationId = Number(req.params.allocationId);
+
+      if (
+        !Number.isInteger(monthlyBudgetId) ||
+        !Number.isInteger(allocationId) ||
+        monthlyBudgetId <= 0 ||
+        allocationId <= 0
+      ) {
+        return res.status(400).json({
+          message: 'Invalid monthly budget id or allocation id',
+        });
+      }
+
+      const budgetOwnershipCheck = await pool.query(
+        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        [monthlyBudgetId, req.user.userId]
+      );
+
+      if (budgetOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Monthly budget not found',
+        });
+      }
+
+      const { totalSpent } = req.body;
+
+      if (
+        typeof totalSpent !== 'number' ||
+        !Number.isFinite(totalSpent) ||
+        totalSpent < 0
+      ) {
+        return res.status(400).json({
+          message: 'Total spent must be a non-negative number',
+        });
+      }
+
+      const allocationOwnershipCheck = await pool.query(
+        `SELECT id, amount, total_spent FROM budget_allocations WHERE id = $1 AND monthly_budget_id = $2 AND allocation_type = 'category'`,
+        [allocationId, monthlyBudgetId]
+      );
+
+      if (allocationOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Budget Allocation not found',
+        });
+      }
+
+      if (totalSpent > Number(allocationOwnershipCheck.rows[0].amount)) {
+        return res.status(400).json({
+          message: 'Total spent cannot exceed allocation amount',
+        });
+      }
+
+      const result = await pool.query(
+        `UPDATE budget_allocations SET total_spent = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 AND allocation_type = 'category' RETURNING id, monthly_budget_id, allocation_type, amount, total_spent`,
+        [totalSpent, allocationId, monthlyBudgetId]
+      );
+
+      const updatedSpentAllocation = result.rows[0];
+
+      return res.status(200).json({
+        message: 'Spending updated successfully',
+        updatedSpentAllocation,
+      });
+    } catch (error) {
+      console.error('Failed to update spending', error);
+
+      return res.status(500).json({
+        message: 'Internal server error',
+      });
+    }
+  }
+);
+
 export default router;
