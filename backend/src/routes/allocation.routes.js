@@ -37,7 +37,7 @@ router.get('/:monthlyBudgetId', authenticateToken, async (req, res) => {
       allocations,
     });
   } catch (error) {
-    console.error('Failed to fetch allocation', error);
+    console.error('Failed to fetch allocations:', error);
     return res.status(500).json({
       message: 'Internal server error',
     });
@@ -123,11 +123,11 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
       newAllocation,
     });
   } catch (error) {
-    console.error('Failed to create allocation', error);
+    console.error('Failed to create allocation:', error);
 
     if (error.code === '23505') {
       return res.status(409).json({
-        message: 'Allocation already exists',
+        message: 'Budget allocation already exists',
       });
     }
     return res.status(500).json({
@@ -184,7 +184,7 @@ router.patch(
 
       if (allocationOwnershipCheck.rows.length === 0) {
         return res.status(404).json({
-          message: 'Allocation not found',
+          message: 'Budget allocation not found',
         });
       }
 
@@ -232,7 +232,7 @@ router.patch(
         updatedAllocation,
       });
     } catch (error) {
-      console.error('Failed to update allocation', error);
+      console.error('Failed to update allocation:', error);
 
       return res.status(500).json({
         message: 'Internal server error',
@@ -294,7 +294,7 @@ router.delete(
         deletedAllocation,
       });
     } catch (error) {
-      console.error('Failed to delete allocation', error);
+      console.error('Failed to delete allocation:', error);
 
       return res.status(500).json({
         message: 'Internal server error',
@@ -352,7 +352,7 @@ router.patch(
 
       if (allocationOwnershipCheck.rows.length === 0) {
         return res.status(404).json({
-          message: 'Budget Allocation not found',
+          message: 'Budget allocation not found',
         });
       }
 
@@ -374,7 +374,7 @@ router.patch(
         updatedSpentAllocation,
       });
     } catch (error) {
-      console.error('Failed to update spending', error);
+      console.error('Failed to update spending:', error);
 
       return res.status(500).json({
         message: 'Internal server error',

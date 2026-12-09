@@ -25,24 +25,25 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
     }
 
     const { name } = req.body;
-    if (!name.trim()) {
+
+    if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({
         message: 'Category name is required',
       });
     }
 
     const result = await pool.query(
-      'INSERT INTO categories(monthly_budget_id, name) VALUES ($1, $2) RETURNING id, monthly_budget_id, name',
-      [monthlyBudgetId, name]
+      'INSERT INTO categories (monthly_budget_id, name) VALUES ($1, $2) RETURNING id, monthly_budget_id, name',
+      [monthlyBudgetId, name.trim()]
     );
 
-    const category = result.rows[0];
+    const newCategory = result.rows[0];
     return res.status(201).json({
       message: 'Category created successfully',
-      category,
+      newCategory,
     });
   } catch (error) {
-    console.error('Failed to create category', error);
+    console.error('Failed to create category:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -77,10 +78,11 @@ router.get('/:monthlyBudgetId', authenticateToken, async (req, res) => {
     );
 
     return res.status(200).json({
+      message: 'Categories retrieved successfully',
       categories: result.rows,
     });
   } catch (error) {
-    console.error('Failed to fetch categories: ', error);
+    console.error('Failed to fetch categories:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -140,11 +142,11 @@ router.patch(
       const updatedCategory = result.rows[0];
 
       return res.status(200).json({
-        message: 'Category is updated successfully',
+        message: 'Category updated successfully',
         updatedCategory,
       });
     } catch (error) {
-      console.error('Failed to update: ', error);
+      console.error('Failed to update category:', error);
 
       return res.status(500).json({
         message: 'Internal server error',
@@ -200,7 +202,7 @@ router.delete(
         deletedCategory,
       });
     } catch (error) {
-      console.error('Failed to delete: ', error);
+      console.error('Failed to delete category:', error);
 
       return res.status(500).json({
         message: 'Internal server error',

@@ -22,7 +22,7 @@ router.post('/register', async (req, res) => {
     const passwordHash = await argon2.hash(password);
 
     const result = await pool.query(
-      'INSERT INTO users(email, password_hash) VALUES ($1, $2) RETURNING id, email',
+      'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email',
       [email, passwordHash]
     );
 
@@ -39,7 +39,7 @@ router.post('/register', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Registration error: ', error);
+    console.error('Failed to register:', error);
 
     if (error.code === '23505') {
       return res.status(409).json({
@@ -87,7 +87,7 @@ router.post('/login', async (req, res) => {
     const token = generateToken(user.id);
 
     return res.status(200).json({
-      message: 'Login successful',
+      message: 'User logged in successfully',
       token,
       user: {
         id: user.id,
@@ -95,7 +95,7 @@ router.post('/login', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Login error: ', error);
+    console.error('Failed to login:', error);
 
     return res.status(500).json({
       message: 'Internal server error',

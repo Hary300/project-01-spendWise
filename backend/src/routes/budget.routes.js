@@ -8,7 +8,7 @@ router.post('/', authenticateToken, async (req, res) => {
   let client;
   let transactionStarted = false;
   try {
-    const { month, total_budget } = req.body;
+    const { month, totalBudget } = req.body;
 
     const monthRegex = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/;
 
@@ -19,9 +19,9 @@ router.post('/', authenticateToken, async (req, res) => {
     }
 
     if (
-      typeof total_budget !== 'number' ||
-      !Number.isFinite(total_budget) ||
-      total_budget < 0
+      typeof totalBudget !== 'number' ||
+      !Number.isFinite(totalBudget) ||
+      totalBudget < 0
     ) {
       return res.status(400).json({
         message: 'Total budget must be a non-negative number',
@@ -35,14 +35,14 @@ router.post('/', authenticateToken, async (req, res) => {
     const monthDate = `${month}-01`;
     const result = await client.query(
       'INSERT INTO monthly_budgets (month, total_budget, user_id) VALUES ($1, $2, $3) RETURNING id, month, total_budget',
-      [monthDate, total_budget, req.user.userId]
+      [monthDate, totalBudget, req.user.userId]
     );
 
-    const budget = result.rows[0];
+    const newMonthlyBudget = result.rows[0];
 
     await client.query(
       `INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, NULL, 'savings', 0, 0)`,
-      [budget.id]
+      [newMonthlyBudget.id]
     );
 
     await client.query('COMMIT');
@@ -50,16 +50,16 @@ router.post('/', authenticateToken, async (req, res) => {
 
     return res.status(201).json({
       message: 'Monthly budget created successfully',
-      budget,
+      newMonthlyBudget,
     });
   } catch (error) {
-    console.error('Create budget error: ', error);
+    console.error('Failed to create budget:', error);
     if (client && transactionStarted) {
       try {
         await client.query('ROLLBACK');
         transactionStarted = false;
       } catch (rollbackError) {
-        console.error('Rollback error: ', rollbackError);
+        console.error('Rollback error:', rollbackError);
       }
     }
     if (error.code === '23505') {
@@ -142,7 +142,7 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
       [req.user.userId, `${month}-01`, source.total_budget]
     );
 
-    const copiedBudget = newBudget.rows[0];
+    const copiedMonthlyBudget = newBudget.rows[0];
 
     const sourceCategories = await client.query(
       'SELECT id, name FROM categories WHERE monthly_budget_id = $1',
@@ -154,7 +154,7 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
     for (const category of sourceCategories.rows) {
       const newCategory = await client.query(
         'INSERT INTO categories (monthly_budget_id, name) VALUES ($1, $2) RETURNING id',
-        [copiedBudget.id, category.name]
+        [copiedMonthlyBudget.id, category.name]
       );
 
       categoryMap.set(category.id, newCategory.rows[0].id);
@@ -173,7 +173,7 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
       await client.query(
         'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, $2, $3, $4, $5)',
         [
-          copiedBudget.id,
+          copiedMonthlyBudget.id,
           newCategoryId,
           allocation.allocation_type,
           allocation.amount,
@@ -187,17 +187,17 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
 
     return res.status(201).json({
       message: 'Budget copied successfully',
-      monthlyBudget: copiedBudget,
+      copiedMonthlyBudget,
     });
   } catch (error) {
-    console.error('Failed to copy budget: ', error);
+    console.error('Failed to copy budget:', error);
 
     if (client && transactionStarted) {
       try {
         await client.query('ROLLBACK');
         transactionStarted = false;
       } catch (rollbackError) {
-        console.error('Rollback error: ', rollbackError);
+        console.error('Rollback error:', rollbackError);
       }
     }
 
@@ -248,7 +248,7 @@ router.get('/:month', authenticateToken, async (req, res) => {
       monthlyBudget,
     });
   } catch (error) {
-    console.error('Failed to fetch budget: ', error);
+    console.error('Failed to fetch budget:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -259,7 +259,7 @@ router.get('/:month', authenticateToken, async (req, res) => {
 router.patch('/:budgetId', authenticateToken, async (req, res) => {
   try {
     const budgetId = Number(req.params.budgetId);
-    const { total_budget } = req.body;
+    const { totalBudget } = req.body;
 
     if (!Number.isInteger(budgetId) || budgetId <= 0) {
       return res.status(400).json({
@@ -268,9 +268,9 @@ router.patch('/:budgetId', authenticateToken, async (req, res) => {
     }
 
     if (
-      typeof total_budget !== 'number' ||
-      !Number.isFinite(total_budget) ||
-      total_budget < 0
+      typeof totalBudget !== 'number' ||
+      !Number.isFinite(totalBudget) ||
+      totalBudget < 0
     ) {
       return res.status(400).json({
         message: 'Total budget must be a non-negative number',
@@ -290,7 +290,7 @@ router.patch('/:budgetId', authenticateToken, async (req, res) => {
 
     const result = await pool.query(
       'UPDATE monthly_budgets SET total_budget = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND user_id = $3 RETURNING id, month, total_budget, updated_at',
-      [total_budget, budgetId, req.user.userId]
+      [totalBudget, budgetId, req.user.userId]
     );
 
     const updatedBudget = result.rows[0];
@@ -299,7 +299,7 @@ router.patch('/:budgetId', authenticateToken, async (req, res) => {
       updatedBudget,
     });
   } catch (error) {
-    console.error('Failed to update budget: ', error);
+    console.error('Failed to update budget:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
@@ -391,7 +391,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
       categorySummaries,
     });
   } catch (error) {
-    console.error('Failed to fetch summary: ', error);
+    console.error('Failed to fetch summary:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
