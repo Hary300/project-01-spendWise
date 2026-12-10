@@ -5,6 +5,10 @@ import categoryRoutes from './routes/category.routes.js';
 import budgetRoutes from './routes/budget.routes.js';
 import allocationRoutes from './routes/allocation.routes.js';
 
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET is required');
+}
+
 const app = express();
 app.use(express.json());
 

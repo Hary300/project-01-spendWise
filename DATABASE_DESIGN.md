@@ -32,11 +32,12 @@ Tidak ada tabel transaksi individual karena SpendWise hanya mencatat total penge
 
 ### 3.1 `users`
 
-Menyimpan informasi akun pengguna. Email wajib diisi dan unik, sementara password disimpan dalam bentuk hash, bukan sebagai password asli.
+Menyimpan informasi akun pengguna. Username dan email wajib diisi dan unik, sementara password disimpan dalam bentuk hash, bukan sebagai password asli.
 
 | Column          | Data Type                | Description                                   |
 | --------------- | ------------------------ | --------------------------------------------- |
 | `id`            | INTEGER                  | Primary Key; dibuat otomatis sebagai IDENTITY |
+| `username`      | VARCHAR(20)              | Username pengguna; wajib diisi dan unik       |
 | `email`         | VARCHAR(255)             | Email pengguna; wajib diisi dan unik          |
 | `password_hash` | VARCHAR(255)             | Hash password; wajib diisi                    |
 | `created_at`    | TIMESTAMP WITH TIME ZONE | Waktu akun dibuat; default waktu saat ini     |
@@ -44,6 +45,7 @@ Menyimpan informasi akun pengguna. Email wajib diisi dan unik, sementara passwor
 **Aturan:**
 
 - `id` merupakan Primary Key dan nilainya dibuat otomatis oleh database sebagai IDENTITY.
+- `username` wajib diisi dan harus unik.
 - `email` wajib diisi dan harus unik.
 - `password_hash` wajib diisi.
 - `created_at` secara default menggunakan waktu saat ini.
@@ -55,6 +57,7 @@ Menyimpan informasi akun pengguna. Email wajib diisi dan unik, sementara passwor
 ```sql
 CREATE TABLE users (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username VARCHAR(20) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -67,8 +70,9 @@ CREATE TABLE users (
 - `id INTEGER` menetapkan `id` sebagai bilangan bulat.
 - `GENERATED ALWAYS AS IDENTITY` membuat database menghasilkan nilai `id` secara otomatis saat baris baru ditambahkan.
 - `PRIMARY KEY` menetapkan `id` sebagai pengenal unik setiap baris; nilainya tidak boleh duplikat atau `NULL`.
+- `username VARCHAR(20)` menyimpan username dengan panjang maksimum 20 karakter.
 - `email VARCHAR(255)` menyimpan teks dengan panjang maksimum 255 karakter.
-- `NOT NULL` mewajibkan kolom memiliki nilai, sedangkan `UNIQUE` mencegah alamat email yang sama digunakan oleh lebih dari satu akun.
+- `NOT NULL` mewajibkan kolom memiliki nilai, sedangkan `UNIQUE` mencegah username atau alamat email yang sama digunakan oleh lebih dari satu akun.
 - `password_hash VARCHAR(255)` menyimpan hash password, bukan password asli. Backend membuat hash menggunakan Argon2id.
 - `created_at TIMESTAMP WITH TIME ZONE` menyimpan waktu beserta zona waktunya. `DEFAULT CURRENT_TIMESTAMP` mengisi waktu saat ini jika nilai tidak diberikan ketika baris dibuat. Karena tidak ada `NOT NULL`, kolom ini masih dapat diisi `NULL` secara eksplisit.
 

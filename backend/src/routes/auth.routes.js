@@ -11,19 +11,38 @@ const generateToken = (userId) => {
 
 router.post('/register', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { username, email, password } = req.body ?? {};
 
-    if (!email || !password) {
+    if (
+      typeof username !== 'string' ||
+      typeof email !== 'string' ||
+      typeof password !== 'string'
+    ) {
       return res.status(400).json({
-        message: 'Email and password are required',
+        message: 'Username, email and password must be provided as strings',
+      });
+    }
+
+    const cleanUsername = username.trim();
+    const cleanEmail = email.trim();
+
+    if (!cleanUsername || !cleanEmail || !password.trim()) {
+      return res.status(400).json({
+        message: 'Username, email and password are required',
+      });
+    }
+
+    if (cleanUsername.length > 20) {
+      return res.status(400).json({
+        message: 'Username should not be more than 20 characters',
       });
     }
 
     const passwordHash = await argon2.hash(password);
 
     const result = await pool.query(
-      'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email',
-      [email, passwordHash]
+      'INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email',
+      [cleanUsername, cleanEmail, passwordHash]
     );
 
     const user = result.rows[0];
@@ -35,6 +54,7 @@ router.post('/register', async (req, res) => {
       token,
       user: {
         id: user.id,
+        username: user.username,
         email: user.email,
       },
     });
@@ -43,7 +63,7 @@ router.post('/register', async (req, res) => {
 
     if (error.code === '23505') {
       return res.status(409).json({
-        message: 'Email is already registered',
+        message: 'Username or email already registered',
       });
     }
 
@@ -55,9 +75,17 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        message: 'Email and password must be provided as strings',
+      });
+    }
+
+    const cleanEmail = email.trim();
+
+    if (!cleanEmail || !password.trim()) {
       return res.status(400).json({
         message: 'Email and password are required',
       });
@@ -65,7 +93,7 @@ router.post('/login', async (req, res) => {
 
     const result = await pool.query(
       'SELECT id, email, password_hash FROM users WHERE email = $1',
-      [email]
+      [cleanEmail]
     );
 
     if (result.rows.length === 0) {
