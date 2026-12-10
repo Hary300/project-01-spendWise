@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { AuthUserLogin, AuthUserRegister } from '../types/auth';
+import type { AuthUserLogin, AuthUserRegister } from '../../types/auth';
 
 export type AuthUser = AuthUserLogin | AuthUserRegister;
 
@@ -13,6 +13,7 @@ interface AuthContextType {
     password: string
   ) => Promise<void>;
   logout: () => void;
+  isLoading: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);

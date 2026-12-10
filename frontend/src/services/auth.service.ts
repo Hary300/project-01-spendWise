@@ -1,5 +1,7 @@
 import api from '../api/axiosInstance';
 import {
+  type AuthCurrentUser,
+  type AuthCurrentUserResponse,
   type AuthResponse,
   type AuthUserLogin,
   type AuthUserRegister,
@@ -44,4 +46,10 @@ export const register = async ({
 
   setToken(response.data.token);
   return response.data;
+};
+
+export const getCurrentUser = async (): Promise<AuthCurrentUser> => {
+  const response =
+    await api.get<AuthCurrentUserResponse<AuthCurrentUser>>('/auth/me');
+  return response.data.user;
 };

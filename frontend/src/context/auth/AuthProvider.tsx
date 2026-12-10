@@ -1,23 +1,36 @@
-import { useState, type ReactNode } from 'react';
-import { AuthContext, type AuthUser } from './AuthContext';
+import { useEffect, type ReactNode } from 'react';
+import { AuthContext } from './AuthContext';
 import { useLogin } from '../../hooks/auth/useLogin';
 import { useRegister } from '../../hooks/auth/useRegister';
 import { removeToken } from '../../services/token.service';
+import { useCurrentUser } from '../../hooks/auth/useCurrentUser';
+import { useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 
 interface AuthProviderProps {
   children: ReactNode;
 }
 
 const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const { data, isLoading, error } = useCurrentUser();
+
+  const user = data ?? null;
   const isAuthenticated = user !== null;
 
   const { mutateAsync: loginMutation } = useLogin();
   const { mutateAsync: registerMutation } = useRegister();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (isAxiosError(error) && error.response?.status === 401) {
+      removeToken();
+      queryClient.removeQueries({ queryKey: ['currentUser'] });
+    }
+  }, [queryClient, error]);
 
   const login = async (email: string, password: string) => {
     const response = await loginMutation({ email, password });
-    setUser(response.user);
+    queryClient.setQueryData(['currentUser'], response.user);
   };
 
   const register = async (
@@ -26,17 +39,24 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     password: string
   ) => {
     const response = await registerMutation({ username, email, password });
-    setUser(response.user);
+    queryClient.setQueryData(['currentUser'], response.user);
   };
 
   const logout = () => {
     removeToken();
-    setUser(null);
+    queryClient.removeQueries({ queryKey: ['currentUser'] });
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated, login, register, logout }}
+      value={{
+        user,
+        isAuthenticated,
+        login,
+        register,
+        logout,
+        isLoading: isLoading,
+      }}
     >
       {children}
     </AuthContext.Provider>

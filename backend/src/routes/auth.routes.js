@@ -2,12 +2,43 @@ import express from 'express';
 import argon2 from 'argon2';
 import pool from '../config/database.js';
 import jwt from 'jsonwebtoken';
+import authenticateToken from './../middleware/auth.middleware.js';
 
 const router = express.Router();
 
 const generateToken = (userId) => {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '1h' });
 };
+
+router.get('/me', authenticateToken, async (req, res) => {
+  try {
+    const id = req.user.userId;
+
+    const result = await pool.query(
+      'SELECT id, username, email FROM users WHERE id = $1',
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: 'User not found',
+      });
+    }
+
+    const user = result.rows[0];
+
+    return res.status(200).json({
+      message: 'User retrieved successfully',
+      user,
+    });
+  } catch (error) {
+    console.error('Failed to fetch user:', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
 
 router.post('/register', async (req, res) => {
   try {
@@ -92,7 +123,7 @@ router.post('/login', async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT id, email, password_hash FROM users WHERE email = $1',
+      'SELECT id, username, email, password_hash FROM users WHERE email = $1',
       [cleanEmail]
     );
 
@@ -119,6 +150,7 @@ router.post('/login', async (req, res) => {
       token,
       user: {
         id: user.id,
+        username: user.username,
         email: user.email,
       },
     });
