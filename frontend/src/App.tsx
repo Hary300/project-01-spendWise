@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import LoginPage from './pages/auth/LoginPage';
 import DashboardPage from './pages/auth/DashboardPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import RegisterPage from './pages/auth/RegisterPage';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           }
         />
         <Route path='/login' element={<LoginPage />} />
+        <Route path='/register' element={<RegisterPage />} />
       </Routes>
     </>
   );

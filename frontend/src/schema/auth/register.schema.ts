@@ -1,0 +1,15 @@
+import z from 'zod';
+
+export const registerSchema = z.object({
+  username: z
+    .string()
+    .min(1, { error: 'Username is required' })
+    .max(20, { error: 'Username must be at most 20 characters' }),
+  email: z
+    .string()
+    .min(1, { error: 'Email is required' })
+    .pipe(z.email({ error: 'Invalid email format' })),
+  password: z.string().min(1, { error: 'Password is required' }),
+});
+
+export type RegisterFormData = z.infer<typeof registerSchema>;
