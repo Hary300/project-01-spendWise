@@ -5,6 +5,9 @@ import {
 } from '../../schema/auth/register.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
+import { useAuth } from '../../context/auth/useAuth';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
 const RegisterPage = () => {
   const {
@@ -20,18 +23,25 @@ const RegisterPage = () => {
     resolver: zodResolver(registerSchema),
   });
 
-  const onSubmit = (data: RegisterFormData) => {
+  const { register: registerMutation } = useAuth();
+  const [errorMessage, setErrorMessage] = useState('');
+  const navigate = useNavigate();
+
+  const onSubmit = async (data: RegisterFormData) => {
+    setErrorMessage('');
     try {
-      console.log(data);
+      await registerMutation(data.username, data.email, data.password);
+      navigate('/dashboard');
     } catch (error) {
       if (isAxiosError<{ message: string }>(error)) {
-        console.log('error');
+        setErrorMessage(error.response?.data.message ?? 'Failed to register');
       }
     }
   };
   return (
     <>
       <h1>Register</h1>
+      {errorMessage && <p>{errorMessage}</p>}
       <form onSubmit={handleSubmit(onSubmit)}>
         <label htmlFor='username'>Username</label>
         <input type='text' id='username' {...register('username')} />

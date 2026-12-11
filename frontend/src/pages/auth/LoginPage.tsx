@@ -26,6 +26,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const onSubmit = async (data: LoginFormData) => {
+    setErrorMessage('');
     try {
       await login(data.email, data.password);
       navigate('/dashboard');
