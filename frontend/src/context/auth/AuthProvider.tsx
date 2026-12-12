@@ -44,7 +44,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const logout = () => {
     removeToken();
-    queryClient.removeQueries({ queryKey: ['currentUser'] });
+    queryClient.setQueryData(['currentUser'], null);
   };
 
   return (

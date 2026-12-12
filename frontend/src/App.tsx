@@ -3,6 +3,7 @@ import LoginPage from './pages/auth/LoginPage';
 import DashboardPage from './pages/auth/DashboardPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import RegisterPage from './pages/auth/RegisterPage';
+import GuestRoute from './components/auth/GuestRoute';
 
 function App() {
   return (
@@ -18,8 +19,22 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route path='/login' element={<LoginPage />} />
-        <Route path='/register' element={<RegisterPage />} />
+        <Route
+          path='/login'
+          element={
+            <GuestRoute>
+              <LoginPage />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path='/register'
+          element={
+            <GuestRoute>
+              <RegisterPage />
+            </GuestRoute>
+          }
+        />
       </Routes>
     </>
   );

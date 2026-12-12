@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { isAxiosError } from 'axios';
 import { useAuth } from '../../context/auth/useAuth';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 const RegisterPage = () => {
   const {
@@ -57,6 +57,7 @@ const RegisterPage = () => {
 
         <button type='submit'>Register</button>
       </form>
+      <Link to='/login'>Login</Link>
     </>
   );
 };

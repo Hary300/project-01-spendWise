@@ -6,6 +6,7 @@ export type AuthUser = AuthUserLogin | AuthUserRegister;
 interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
+  isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (
     username: string,
@@ -13,7 +14,6 @@ interface AuthContextType {
     password: string
   ) => Promise<void>;
   logout: () => void;
-  isLoading: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);

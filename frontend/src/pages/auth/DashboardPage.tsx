@@ -8,6 +8,7 @@ const DashboardPage = () => {
   const handleClickLogout = () => {
     logout();
     navigate('/login');
+    console.log('logged out');
   };
   return (
     <>
