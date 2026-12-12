@@ -1,0 +1,16 @@
+export interface CategorySummary {
+  categoryName: string;
+  amount: number;
+  categorySpent: number;
+  remaining: number;
+}
+
+export interface DashboardSummary {
+  message: string;
+  totalBudget: number;
+  totalAllocated: number;
+  totalSpent: number;
+  plannedSavings: number;
+  remainingBudget: number;
+  categorySummaries: CategorySummary[];
+}
