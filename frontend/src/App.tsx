@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router';
 import LoginPage from './pages/auth/LoginPage';
-import DashboardPage from './pages/auth/DashboardPage';
+import DashboardPage from './pages/DashboardPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import RegisterPage from './pages/auth/RegisterPage';
 import GuestRoute from './components/auth/GuestRoute';

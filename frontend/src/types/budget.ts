@@ -14,3 +14,14 @@ export interface DashboardSummary {
   remainingBudget: number;
   categorySummaries: CategorySummary[];
 }
+
+export interface NewMonthlyBudget {
+  id: number;
+  month: string;
+  total_budget: string;
+}
+
+export interface CreateBudgetResponse {
+  message: string;
+  newMonthlyBudget: NewMonthlyBudget;
+}

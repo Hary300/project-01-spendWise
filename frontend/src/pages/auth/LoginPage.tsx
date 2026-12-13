@@ -50,9 +50,13 @@ const LoginPage = () => {
         <input type='password' id='password' {...register('password')} />
         {errors.password && <p>{errors.password.message}</p>}
 
-        <button type='submit'>Login</button>
+        <button type='submit' className='bg-green-300'>
+          Login
+        </button>
       </form>
-      <Link to='/register'>Register</Link>
+      <Link to='/register' className='bg-blue-400'>
+        To Register Page
+      </Link>
     </>
   );
 };
