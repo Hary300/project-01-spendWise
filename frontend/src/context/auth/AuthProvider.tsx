@@ -24,7 +24,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     if (isAxiosError(error) && error.response?.status === 401) {
       removeToken();
-      queryClient.removeQueries({ queryKey: ['currentUser'] });
+      queryClient.setQueryData(['currentUser'], null);
     }
   }, [queryClient, error]);
 

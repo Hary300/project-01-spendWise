@@ -11,9 +11,10 @@ const DashboardPage = () => {
   const year = today.getFullYear();
   const month = (today.getMonth() + 1).toString().padStart(2, '0');
 
+  const navigate = useNavigate();
+
   const [yearMonth, setYearMonth] = useState(`${year}-${month}`);
   const { logout } = useAuth();
-  const navigate = useNavigate();
 
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [totalBudget, setTotalBudget] = useState('');
