@@ -1,5 +1,10 @@
 import api from '../api/axiosInstance';
-import type { CreateBudgetResponse, DashboardSummary } from '../types/budget';
+import type {
+  AllBudgetsResponse,
+  CopyBudgetResponse,
+  CreateBudgetResponse,
+  DashboardSummary,
+} from '../types/budget';
 
 export interface GetSummaryParams {
   month: string;
@@ -25,5 +30,29 @@ export const createBudget = async ({
     month,
     totalBudget,
   });
+  return response.data;
+};
+
+export interface CopyBudgetParams {
+  budgetId: number;
+}
+
+export interface CopyBudgetBody {
+  month: string;
+}
+
+export const copyBudget = async (
+  params: CopyBudgetParams,
+  body: CopyBudgetBody
+): Promise<CopyBudgetResponse> => {
+  const response = await api.post<CopyBudgetResponse>(
+    `/budgets/${params.budgetId}/copy`,
+    body
+  );
+  return response.data;
+};
+
+export const getAllBudgets = async (): Promise<AllBudgetsResponse> => {
+  const response = await api.get<AllBudgetsResponse>('/budgets');
   return response.data;
 };

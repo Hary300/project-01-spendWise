@@ -217,6 +217,28 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
   }
 });
 
+router.get('/', authenticateToken, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, TO_CHAR(month, 'YYYY-MM-DD') AS month, total_budget FROM monthly_budgets WHERE user_id = $1 ORDER BY month DESC`,
+      [req.user.userId]
+    );
+
+    const allBudgets = result.rows;
+
+    return res.status(200).json({
+      message: 'all budgets retrieved successfully',
+      allBudgets,
+    });
+  } catch (error) {
+    console.error('Failed to fetch all budgets:', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
+
 router.get('/:month', authenticateToken, async (req, res) => {
   try {
     const month = req.params.month;

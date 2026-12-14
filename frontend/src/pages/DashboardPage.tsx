@@ -5,6 +5,7 @@ import { isAxiosError } from 'axios';
 import { useState, type SubmitEventHandler } from 'react';
 import { useCreateBudget } from '../hooks/budget/useCreateBudget';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAllBudgets } from '../hooks/budget/useAllBudgets';
 
 const DashboardPage = () => {
   const today = new Date();
@@ -22,13 +23,29 @@ const DashboardPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const queryClient = useQueryClient();
 
+  const { data: allBudgetsResponse } = useAllBudgets();
+  const [showCopyBudget, setShowCopyBudget] = useState(false);
+
+  const base = new Date(yearMonth);
+
+  const [sourceMonth, setSourceMonth] = useState('');
+
   const handleClickLogout = () => {
     logout();
     navigate('/login');
     console.log('logged out');
   };
 
-  const { data, isLoading, error } = useSummary({ month: yearMonth });
+  const {
+    data: dashboardSummary,
+    isLoading: isDashboardSummaryLoading,
+    error: dashboardSummaryError,
+  } = useSummary({ month: yearMonth });
+  const {
+    data: sourceSummary,
+    isLoading: isSourceSummaryLoading,
+    error: sourceSummaryError,
+  } = useSummary({ month: sourceMonth }, showCopyBudget);
 
   const handlePreviousMonth = () => {
     const base = new Date(yearMonth);
@@ -44,7 +61,6 @@ const DashboardPage = () => {
     setYearMonth(formattedNextMonth);
   };
 
-  const base = new Date(yearMonth);
   const formattedMonth = new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'long',
@@ -88,6 +104,9 @@ const DashboardPage = () => {
     }
   };
 
+  const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
+  console.log(availableBudgets);
+
   return (
     <>
       <h1>Dashboard</h1>
@@ -98,9 +117,10 @@ const DashboardPage = () => {
       <button onClick={handleNextMonth} className='bg-blue-400'>
         Next Month
       </button>
-      {isLoading ? (
+      {isDashboardSummaryLoading ? (
         <p>Loading...</p>
-      ) : isAxiosError(error) && error.response?.status === 404 ? (
+      ) : isAxiosError(dashboardSummaryError) &&
+        dashboardSummaryError.response?.status === 404 ? (
         <>
           <p>No Budget Set.</p>
           <button
@@ -108,6 +128,12 @@ const DashboardPage = () => {
             className='bg-indigo-300'
           >
             Create Budget
+          </button>
+          <button
+            onClick={() => setShowCopyBudget(true)}
+            className='bg-lime-400'
+          >
+            Copy Existing Budget
           </button>
           {showCreateBudget && (
             <div>
@@ -139,33 +165,78 @@ const DashboardPage = () => {
               </form>
             </div>
           )}
+          {showCopyBudget && (
+            <div>
+              <form>
+                <select
+                  name='month'
+                  id='month'
+                  value={sourceMonth}
+                  onChange={(e) => setSourceMonth(e.target.value)}
+                >
+                  <option value=''>--Select a month to copy--</option>
+                  {availableBudgets.map((budget) => {
+                    const yearMonth = `${budget.month.split('-')[0]}-${budget.month.split('-')[1]}`;
+
+                    const date = new Date(yearMonth);
+                    const formattedYearMonth = new Intl.DateTimeFormat(
+                      'en-US',
+                      {
+                        timeZone: 'UTC',
+                        year: 'numeric',
+                        month: 'long',
+                      }
+                    ).format(date);
+                    return (
+                      <option key={budget.id} value={yearMonth}>
+                        {formattedYearMonth}
+                      </option>
+                    );
+                  })}
+                </select>
+                <div>
+                  <h2>-- Budget Preview --</h2>
+                  {isSourceSummaryLoading ? (
+                    <p>Loading preview...</p>
+                  ) : (
+                    <p>
+                      Total budget: <span>{sourceSummary?.totalBudget}</span>
+                    </p>
+                  )}
+                </div>
+                <button type='button' onClick={() => setShowCopyBudget(false)}>
+                  Cancel
+                </button>
+              </form>
+            </div>
+          )}
         </>
-      ) : error ? (
+      ) : dashboardSummaryError ? (
         <p>Failed to load dashboard.</p>
       ) : (
         <>
           <p>
-            Total Budget: <span>{data?.totalBudget}</span>
+            Total Budget: <span>{dashboardSummary?.totalBudget}</span>
           </p>
           <p>
-            Total Allocated: <span>{data?.totalAllocated}</span>
+            Total Allocated: <span>{dashboardSummary?.totalAllocated}</span>
           </p>
           <p>
-            Total Spent: <span>{data?.totalSpent}</span>
+            Total Spent: <span>{dashboardSummary?.totalSpent}</span>
           </p>
           <p>
-            Planned Savings: <span>{data?.plannedSavings}</span>
+            Planned Savings: <span>{dashboardSummary?.plannedSavings}</span>
           </p>
           <p>
-            Remaining Budget: <span>{data?.remainingBudget}</span>
+            Remaining Budget: <span>{dashboardSummary?.remainingBudget}</span>
           </p>
 
           <p>Category</p>
-          {data?.categorySummaries.length === 0 ? (
+          {dashboardSummary?.categorySummaries.length === 0 ? (
             <p>No categories allocated yet.</p>
           ) : (
             <ul>
-              {data?.categorySummaries.map((category) => (
+              {dashboardSummary?.categorySummaries.map((category) => (
                 <li key={category.categoryName}>
                   <p>
                     Category name: <span>{category.categoryName}</span>
