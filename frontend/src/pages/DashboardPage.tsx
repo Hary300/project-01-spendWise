@@ -10,6 +10,7 @@ import { useCopyBudget } from '../hooks/budget/useCopyBudget';
 import MonthNavigation from '../components/dashboard/MonthNavigation';
 import BudgetSummary from '../components/dashboard/BudgetSummary';
 import CreateBudgetForm from '../components/dashboard/CreateBudgetForm';
+import CopyBudgetForm from '../components/dashboard/CopyBudgetForm';
 
 const DashboardPage = () => {
   const today = new Date();
@@ -48,12 +49,6 @@ const DashboardPage = () => {
     isLoading: isDashboardSummaryLoading,
     error: dashboardSummaryError,
   } = useSummary({ month: yearMonth });
-
-  const {
-    data: sourceSummary,
-    isLoading: isSourceSummaryLoading,
-    error: sourceSummaryError,
-  } = useSummary({ month: sourceMonth }, showCopyBudget && sourceMonth !== '');
 
   const handlePreviousMonth = () => {
     const base = new Date(yearMonth);
@@ -173,99 +168,17 @@ const DashboardPage = () => {
             />
           )}
           {showCopyBudget && (
-            <div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!sourceBudget) return;
-                  handleCopyBudget(sourceBudget.id, yearMonth);
-                }}
-              >
-                <select
-                  name='month'
-                  id='month'
-                  value={sourceMonth}
-                  onChange={(e) => setSourceMonth(e.target.value)}
-                >
-                  <option value=''>--Select a month to copy--</option>
-                  {availableBudgets.map((budget) => {
-                    const [year, month] = budget.month.split('-');
-                    const yearMonth = `${year}-${month}`;
-
-                    const numericYear = Number(year);
-                    const numericMonth = Number(month);
-
-                    const date = new Date(
-                      Date.UTC(numericYear, numericMonth - 1, 1)
-                    );
-                    const formattedYearMonth = new Intl.DateTimeFormat(
-                      'en-US',
-                      {
-                        timeZone: 'UTC',
-                        year: 'numeric',
-                        month: 'long',
-                      }
-                    ).format(date);
-                    return (
-                      <option key={budget.id} value={yearMonth}>
-                        {formattedYearMonth}
-                      </option>
-                    );
-                  })}
-                </select>
-                {!sourceMonth ? (
-                  <p>Please select a month to preview</p>
-                ) : (
-                  <div>
-                    <h2>-- Budget Preview --</h2>
-                    {isSourceSummaryLoading ? (
-                      <p>Loading preview...</p>
-                    ) : sourceSummaryError ? (
-                      <p>Failed to load budget preview.</p>
-                    ) : (
-                      <>
-                        <p>
-                          Total budget:{' '}
-                          <span>{sourceSummary?.totalBudget}</span>
-                        </p>
-                        <div>
-                          <p>Category Allocations</p>
-                          {sourceSummary?.categorySummaries.length === 0 ? (
-                            <p>No categories allocated yet.</p>
-                          ) : (
-                            <ul>
-                              {sourceSummary?.categorySummaries.map(
-                                (category) => (
-                                  <li key={category.categoryName}>
-                                    <p>
-                                      {category.categoryName}: {category.amount}
-                                    </p>
-                                  </li>
-                                )
-                              )}
-                            </ul>
-                          )}
-                        </div>
-                        <p>
-                          Planned savings:{' '}
-                          <span>{sourceSummary?.plannedSavings}</span>
-                        </p>
-                      </>
-                    )}
-                  </div>
-                )}
-                <button type='button' onClick={() => setShowCopyBudget(false)}>
-                  Cancel
-                </button>
-                <button
-                  type='submit'
-                  className='bg-pink-300'
-                  disabled={!sourceBudget || isCopyPending}
-                >
-                  {isCopyPending ? 'Copying...' : 'Copy'}
-                </button>
-              </form>
-            </div>
+            <CopyBudgetForm
+              sourceMonth={sourceMonth}
+              showCopyBudget={showCopyBudget}
+              sourceBudget={sourceBudget}
+              onCopy={handleCopyBudget}
+              yearMonth={yearMonth}
+              onSourceMonthChange={setSourceMonth}
+              availableBudgets={availableBudgets}
+              onCancel={() => setShowCopyBudget(false)}
+              isCopyPending={isCopyPending}
+            />
           )}
         </>
       ) : dashboardSummaryError ? (
