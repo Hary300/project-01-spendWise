@@ -7,6 +7,7 @@ import { useCreateBudget } from '../hooks/budget/useCreateBudget';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
 import { useCopyBudget } from '../hooks/budget/useCopyBudget';
+import MonthNavigation from '../components/dashboard/MonthNavigation';
 
 const DashboardPage = () => {
   const today = new Date();
@@ -164,8 +165,11 @@ const DashboardPage = () => {
           {showCreateBudget && (
             <div>
               <form onSubmit={handleCreateBudget}>
-                <label>Month</label>
-                <p>{formattedMonth}</p>
+                <MonthNavigation
+                  formattedMonth={formattedMonth}
+                  onNext={handleNextMonth}
+                  onPrevious={handlePreviousMonth}
+                />
 
                 {errorMessage && <p>{errorMessage}</p>}
 
