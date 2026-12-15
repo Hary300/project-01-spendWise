@@ -6,6 +6,7 @@ import { useState, type SubmitEventHandler } from 'react';
 import { useCreateBudget } from '../hooks/budget/useCreateBudget';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
+import { useCopyBudget } from '../hooks/budget/useCopyBudget';
 
 const DashboardPage = () => {
   const today = new Date();
@@ -22,6 +23,9 @@ const DashboardPage = () => {
   const { mutateAsync, isPending } = useCreateBudget();
   const [errorMessage, setErrorMessage] = useState('');
   const queryClient = useQueryClient();
+
+  const { mutateAsync: copyBudgetMutation, isPending: isCopyPending } =
+    useCopyBudget();
 
   const { data: allBudgetsResponse } = useAllBudgets();
   const [showCopyBudget, setShowCopyBudget] = useState(false);
@@ -41,11 +45,12 @@ const DashboardPage = () => {
     isLoading: isDashboardSummaryLoading,
     error: dashboardSummaryError,
   } = useSummary({ month: yearMonth });
+
   const {
     data: sourceSummary,
     isLoading: isSourceSummaryLoading,
     error: sourceSummaryError,
-  } = useSummary({ month: sourceMonth }, showCopyBudget);
+  } = useSummary({ month: sourceMonth }, showCopyBudget && sourceMonth !== '');
 
   const handlePreviousMonth = () => {
     const base = new Date(yearMonth);
@@ -105,7 +110,28 @@ const DashboardPage = () => {
   };
 
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
-  console.log(availableBudgets);
+  const sourceBudget = availableBudgets.find(
+    (budget) => budget.month === `${sourceMonth}-01`
+  );
+
+  const handleCopyBudget = async (budgetId: number, yearMonth: string) => {
+    try {
+      await copyBudgetMutation({
+        params: { budgetId },
+        body: { month: yearMonth },
+      });
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      await queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      setShowCopyBudget(false);
+      setSourceMonth('');
+    } catch (error) {
+      if (isAxiosError(error)) {
+        setErrorMessage(
+          error.response?.data.message ?? 'Failed to copy budget.'
+        );
+      }
+    }
+  };
 
   return (
     <>
@@ -167,7 +193,13 @@ const DashboardPage = () => {
           )}
           {showCopyBudget && (
             <div>
-              <form>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!sourceBudget) return;
+                  handleCopyBudget(sourceBudget.id, yearMonth);
+                }}
+              >
                 <select
                   name='month'
                   id='month'
@@ -176,9 +208,15 @@ const DashboardPage = () => {
                 >
                   <option value=''>--Select a month to copy--</option>
                   {availableBudgets.map((budget) => {
-                    const yearMonth = `${budget.month.split('-')[0]}-${budget.month.split('-')[1]}`;
+                    const [year, month] = budget.month.split('-');
+                    const yearMonth = `${year}-${month}`;
 
-                    const date = new Date(yearMonth);
+                    const numericYear = Number(year);
+                    const numericMonth = Number(month);
+
+                    const date = new Date(
+                      Date.UTC(numericYear, numericMonth - 1, 1)
+                    );
                     const formattedYearMonth = new Intl.DateTimeFormat(
                       'en-US',
                       {
@@ -194,18 +232,56 @@ const DashboardPage = () => {
                     );
                   })}
                 </select>
-                <div>
-                  <h2>-- Budget Preview --</h2>
-                  {isSourceSummaryLoading ? (
-                    <p>Loading preview...</p>
-                  ) : (
-                    <p>
-                      Total budget: <span>{sourceSummary?.totalBudget}</span>
-                    </p>
-                  )}
-                </div>
+                {!sourceMonth ? (
+                  <p>Please select a month to preview</p>
+                ) : (
+                  <div>
+                    <h2>-- Budget Preview --</h2>
+                    {isSourceSummaryLoading ? (
+                      <p>Loading preview...</p>
+                    ) : sourceSummaryError ? (
+                      <p>Failed to load budget preview.</p>
+                    ) : (
+                      <>
+                        <p>
+                          Total budget:{' '}
+                          <span>{sourceSummary?.totalBudget}</span>
+                        </p>
+                        <div>
+                          <p>Category Allocations</p>
+                          {sourceSummary?.categorySummaries.length === 0 ? (
+                            <p>No categories allocated yet.</p>
+                          ) : (
+                            <ul>
+                              {sourceSummary?.categorySummaries.map(
+                                (category) => (
+                                  <li key={category.categoryName}>
+                                    <p>
+                                      {category.categoryName}: {category.amount}
+                                    </p>
+                                  </li>
+                                )
+                              )}
+                            </ul>
+                          )}
+                        </div>
+                        <p>
+                          Planned savings:{' '}
+                          <span>{sourceSummary?.plannedSavings}</span>
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
                 <button type='button' onClick={() => setShowCopyBudget(false)}>
                   Cancel
+                </button>
+                <button
+                  type='submit'
+                  className='bg-pink-300'
+                  disabled={!sourceBudget || isCopyPending}
+                >
+                  {isCopyPending ? 'Copying...' : 'Copy'}
                 </button>
               </form>
             </div>
