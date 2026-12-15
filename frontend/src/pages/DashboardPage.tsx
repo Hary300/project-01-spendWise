@@ -13,42 +13,53 @@ import CreateBudgetForm from '../components/dashboard/CreateBudgetForm';
 import CopyBudgetForm from '../components/dashboard/CopyBudgetForm';
 
 const DashboardPage = () => {
+  // 1. Navigation  & Auth
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  // 2. State UI
   const today = new Date();
   const year = today.getFullYear();
   const month = (today.getMonth() + 1).toString().padStart(2, '0');
 
-  const navigate = useNavigate();
-
   const [yearMonth, setYearMonth] = useState(`${year}-${month}`);
-  const { logout } = useAuth();
-
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [totalBudget, setTotalBudget] = useState('');
-  const { mutateAsync, isPending } = useCreateBudget();
   const [errorMessage, setErrorMessage] = useState('');
-  const queryClient = useQueryClient();
-
-  const { mutateAsync: copyBudgetMutation, isPending: isCopyPending } =
-    useCopyBudget();
-
-  const { data: allBudgetsResponse } = useAllBudgets();
   const [showCopyBudget, setShowCopyBudget] = useState(false);
-
-  const base = new Date(yearMonth);
-
   const [sourceMonth, setSourceMonth] = useState('');
 
-  const handleClickLogout = () => {
-    logout();
-    navigate('/login');
-    console.log('logged out');
-  };
-
+  // 3. React Query
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending } = useCreateBudget();
+  const { mutateAsync: copyBudgetMutation, isPending: isCopyPending } =
+    useCopyBudget();
+  const { data: allBudgetsResponse } = useAllBudgets();
   const {
     data: dashboardSummary,
     isLoading: isDashboardSummaryLoading,
     error: dashboardSummaryError,
   } = useSummary({ month: yearMonth });
+
+  // 4. Derived Values
+  const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
+  const sourceBudget = availableBudgets.find(
+    (budget) => budget.month === `${sourceMonth}-01`
+  );
+
+  const base = new Date(yearMonth);
+
+  const formattedMonth = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'long',
+  }).format(base);
+
+  // 5. Event Handlers
+  const handleClickLogout = () => {
+    logout();
+    navigate('/login');
+    console.log('logged out');
+  };
 
   const handlePreviousMonth = () => {
     const base = new Date(yearMonth);
@@ -63,11 +74,6 @@ const DashboardPage = () => {
     const formattedNextMonth = `${nextMonth.getFullYear()}-${(nextMonth.getMonth() + 1).toString().padStart(2, '0')}`;
     setYearMonth(formattedNextMonth);
   };
-
-  const formattedMonth = new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-  }).format(base);
 
   const handleCreateBudget: SubmitEventHandler<HTMLFormElement> = async (
     event
@@ -106,11 +112,6 @@ const DashboardPage = () => {
       }
     }
   };
-
-  const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
-  const sourceBudget = availableBudgets.find(
-    (budget) => budget.month === `${sourceMonth}-01`
-  );
 
   const handleCopyBudget = async (budgetId: number, yearMonth: string) => {
     try {
@@ -170,7 +171,6 @@ const DashboardPage = () => {
           {showCopyBudget && (
             <CopyBudgetForm
               sourceMonth={sourceMonth}
-              showCopyBudget={showCopyBudget}
               sourceBudget={sourceBudget}
               onCopy={handleCopyBudget}
               yearMonth={yearMonth}

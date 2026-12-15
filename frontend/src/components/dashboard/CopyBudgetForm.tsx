@@ -3,7 +3,6 @@ import type { BudgetItem, NewMonthlyBudget } from '../../types/budget';
 
 interface CopyBudgetFormProps {
   sourceMonth: string;
-  showCopyBudget: boolean;
   sourceBudget: NewMonthlyBudget | undefined;
   onCopy: (budgetId: number, month: string) => void;
   yearMonth: string;
@@ -15,7 +14,6 @@ interface CopyBudgetFormProps {
 
 const CopyBudgetForm = ({
   sourceMonth,
-  showCopyBudget,
   sourceBudget,
   onCopy,
   yearMonth,
@@ -28,7 +26,7 @@ const CopyBudgetForm = ({
     data: sourceSummary,
     isLoading: isSourceSummaryLoading,
     error: sourceSummaryError,
-  } = useSummary({ month: sourceMonth }, showCopyBudget && sourceMonth !== '');
+  } = useSummary({ month: sourceMonth }, sourceMonth !== '');
   return (
     <div>
       <form
