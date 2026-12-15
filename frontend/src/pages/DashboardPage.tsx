@@ -8,6 +8,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
 import { useCopyBudget } from '../hooks/budget/useCopyBudget';
 import MonthNavigation from '../components/dashboard/MonthNavigation';
+import BudgetSummary from '../components/dashboard/BudgetSummary';
+import CreateBudgetForm from '../components/dashboard/CreateBudgetForm';
 
 const DashboardPage = () => {
   const today = new Date();
@@ -137,13 +139,11 @@ const DashboardPage = () => {
   return (
     <>
       <h1>Dashboard</h1>
-      <p>{formattedMonth}</p>
-      <button onClick={handlePreviousMonth} className='bg-yellow-400'>
-        Previous Month
-      </button>
-      <button onClick={handleNextMonth} className='bg-blue-400'>
-        Next Month
-      </button>
+      <MonthNavigation
+        formattedMonth={formattedMonth}
+        onNext={handleNextMonth}
+        onPrevious={handlePreviousMonth}
+      />
       {isDashboardSummaryLoading ? (
         <p>Loading...</p>
       ) : isAxiosError(dashboardSummaryError) &&
@@ -163,37 +163,14 @@ const DashboardPage = () => {
             Copy Existing Budget
           </button>
           {showCreateBudget && (
-            <div>
-              <form onSubmit={handleCreateBudget}>
-                <MonthNavigation
-                  formattedMonth={formattedMonth}
-                  onNext={handleNextMonth}
-                  onPrevious={handlePreviousMonth}
-                />
-
-                {errorMessage && <p>{errorMessage}</p>}
-
-                <label htmlFor='total-budget'>Total Budget: </label>
-                <input
-                  id='total-budget'
-                  type='number'
-                  min='0'
-                  placeholder='Enter total budget'
-                  value={totalBudget}
-                  onChange={(e) => setTotalBudget(e.target.value)}
-                />
-                <button
-                  type='button'
-                  onClick={() => setShowCreateBudget(false)}
-                  className='bg-gray-300'
-                >
-                  Cancel
-                </button>
-                <button type='submit' className='bg-green-400'>
-                  {isPending ? 'Creating...' : 'Create'}
-                </button>
-              </form>
-            </div>
+            <CreateBudgetForm
+              onSubmit={handleCreateBudget}
+              errorMessage={errorMessage}
+              totalBudget={totalBudget}
+              onTotalBudgetChange={setTotalBudget}
+              isPending={isPending}
+              onCancel={() => setShowCreateBudget(false)}
+            />
           )}
           {showCopyBudget && (
             <div>
@@ -294,47 +271,9 @@ const DashboardPage = () => {
       ) : dashboardSummaryError ? (
         <p>Failed to load dashboard.</p>
       ) : (
-        <>
-          <p>
-            Total Budget: <span>{dashboardSummary?.totalBudget}</span>
-          </p>
-          <p>
-            Total Allocated: <span>{dashboardSummary?.totalAllocated}</span>
-          </p>
-          <p>
-            Total Spent: <span>{dashboardSummary?.totalSpent}</span>
-          </p>
-          <p>
-            Planned Savings: <span>{dashboardSummary?.plannedSavings}</span>
-          </p>
-          <p>
-            Remaining Budget: <span>{dashboardSummary?.remainingBudget}</span>
-          </p>
-
-          <p>Category</p>
-          {dashboardSummary?.categorySummaries.length === 0 ? (
-            <p>No categories allocated yet.</p>
-          ) : (
-            <ul>
-              {dashboardSummary?.categorySummaries.map((category) => (
-                <li key={category.categoryName}>
-                  <p>
-                    Category name: <span>{category.categoryName}</span>
-                  </p>
-                  <p>
-                    Amount: <span>{category.amount}</span>
-                  </p>
-                  <p>
-                    Category Spent: <span>{category.categorySpent}</span>
-                  </p>
-                  <p>
-                    Remaining: <span>{category.remaining}</span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+        dashboardSummary && (
+          <BudgetSummary dashboardSummary={dashboardSummary} />
+        )
       )}
 
       <button onClick={handleClickLogout} className='bg-red-400'>
