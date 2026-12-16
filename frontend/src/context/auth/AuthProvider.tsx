@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AuthContext } from './AuthContext';
 import { useLogin } from '../../hooks/auth/useLogin';
 import { useRegister } from '../../hooks/auth/useRegister';
-import { removeToken } from '../../services/token.service';
+import { getTokenExpiration, removeToken } from '../../services/token.service';
 import { useCurrentUser } from '../../hooks/auth/useCurrentUser';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -27,6 +27,26 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       queryClient.setQueryData(['currentUser'], null);
     }
   }, [queryClient, error]);
+
+  const tokenExpiration = getTokenExpiration();
+  useEffect(() => {
+    if (!tokenExpiration) return;
+    const remainingTime = tokenExpiration - Date.now();
+    if (remainingTime <= 0) {
+      removeToken();
+      queryClient.setQueryData(['currentUser'], null);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      removeToken();
+      queryClient.setQueryData(['currentUser'], null);
+    }, remainingTime);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [tokenExpiration, queryClient]);
 
   const login = async (email: string, password: string) => {
     const response = await loginMutation({ email, password });
