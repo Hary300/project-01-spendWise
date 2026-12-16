@@ -56,3 +56,5 @@ export const getAllBudgets = async (): Promise<AllBudgetsResponse> => {
   const response = await api.get<AllBudgetsResponse>('/budgets');
   return response.data;
 };
+
+export const editBudget = async () => {};

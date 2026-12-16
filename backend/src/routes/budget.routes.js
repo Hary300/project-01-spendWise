@@ -4,6 +4,7 @@ import authenticateToken from '../middleware/auth.middleware.js';
 
 const router = express.Router();
 
+// 1. Create a new budget
 router.post('/', authenticateToken, async (req, res) => {
   let client;
   let transactionStarted = false;
@@ -77,6 +78,7 @@ router.post('/', authenticateToken, async (req, res) => {
   }
 });
 
+// 2. Copy a budget
 router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
   let client;
   let transactionStarted = false;
@@ -217,6 +219,7 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
   }
 });
 
+// 3. Get all budgets
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const result = await pool.query(
@@ -239,6 +242,7 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
+// 4. Get a specific month budget
 router.get('/:month', authenticateToken, async (req, res) => {
   try {
     const month = req.params.month;
@@ -278,57 +282,7 @@ router.get('/:month', authenticateToken, async (req, res) => {
   }
 });
 
-router.patch('/:budgetId', authenticateToken, async (req, res) => {
-  try {
-    const budgetId = Number(req.params.budgetId);
-    const { totalBudget } = req.body;
-
-    if (!Number.isInteger(budgetId) || budgetId <= 0) {
-      return res.status(400).json({
-        message: 'Invalid monthly budget id',
-      });
-    }
-
-    if (
-      typeof totalBudget !== 'number' ||
-      !Number.isFinite(totalBudget) ||
-      totalBudget < 0
-    ) {
-      return res.status(400).json({
-        message: 'Total budget must be a non-negative number',
-      });
-    }
-
-    const budgetOwnershipCheck = await pool.query(
-      'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
-      [budgetId, req.user.userId]
-    );
-
-    if (budgetOwnershipCheck.rows.length === 0) {
-      return res.status(404).json({
-        message: 'Monthly budget not found',
-      });
-    }
-
-    const result = await pool.query(
-      'UPDATE monthly_budgets SET total_budget = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND user_id = $3 RETURNING id, month, total_budget, updated_at',
-      [totalBudget, budgetId, req.user.userId]
-    );
-
-    const updatedBudget = result.rows[0];
-    return res.status(200).json({
-      message: 'Monthly budget updated successfully',
-      updatedBudget,
-    });
-  } catch (error) {
-    console.error('Failed to update budget:', error);
-
-    return res.status(500).json({
-      message: 'Internal server error',
-    });
-  }
-});
-
+// 5. Get a specific month budget summary
 router.get('/:month/summary', authenticateToken, async (req, res) => {
   try {
     const monthRegex = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/;
@@ -414,6 +368,58 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
     });
   } catch (error) {
     console.error('Failed to fetch summary:', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
+
+// 6. Edit a budget
+router.patch('/:budgetId', authenticateToken, async (req, res) => {
+  try {
+    const budgetId = Number(req.params.budgetId);
+    const { totalBudget } = req.body;
+
+    if (!Number.isInteger(budgetId) || budgetId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid monthly budget id',
+      });
+    }
+
+    if (
+      typeof totalBudget !== 'number' ||
+      !Number.isFinite(totalBudget) ||
+      totalBudget <= 0
+    ) {
+      return res.status(400).json({
+        message: 'Total budget must be a positive number',
+      });
+    }
+
+    const budgetOwnershipCheck = await pool.query(
+      'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+      [budgetId, req.user.userId]
+    );
+
+    if (budgetOwnershipCheck.rows.length === 0) {
+      return res.status(404).json({
+        message: 'Monthly budget not found',
+      });
+    }
+
+    const result = await pool.query(
+      'UPDATE monthly_budgets SET total_budget = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND user_id = $3 RETURNING id, month, total_budget, updated_at',
+      [totalBudget, budgetId, req.user.userId]
+    );
+
+    const updatedBudget = result.rows[0];
+    return res.status(200).json({
+      message: 'Monthly budget updated successfully',
+      updatedBudget,
+    });
+  } catch (error) {
+    console.error('Failed to update budget:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
