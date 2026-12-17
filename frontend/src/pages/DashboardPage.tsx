@@ -11,6 +11,8 @@ import MonthNavigation from '../components/dashboard/MonthNavigation';
 import BudgetSummary from '../components/dashboard/BudgetSummary';
 import CreateBudgetForm from '../components/dashboard/CreateBudgetForm';
 import CopyBudgetForm from '../components/dashboard/CopyBudgetForm';
+import { useEditBudget } from '../hooks/budget/useEditBudget';
+import EditBudgetForm from '../components/dashboard/EditBudgetForm';
 
 const DashboardPage = () => {
   // 1. Navigation  & Auth
@@ -24,14 +26,16 @@ const DashboardPage = () => {
 
   const [yearMonth, setYearMonth] = useState(`${year}-${month}`);
   const [showCreateBudget, setShowCreateBudget] = useState(false);
+  const [showCopyBudget, setShowCopyBudget] = useState(false);
+  const [showEditBudget, setShowEditBudget] = useState(false);
   const [totalBudget, setTotalBudget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [showCopyBudget, setShowCopyBudget] = useState(false);
   const [sourceMonth, setSourceMonth] = useState('');
 
   // 3. React Query
   const queryClient = useQueryClient();
-  const { mutateAsync, isPending } = useCreateBudget();
+  const { mutateAsync: createBudgetMutation, isPending: isCreatePending } =
+    useCreateBudget();
   const { mutateAsync: copyBudgetMutation, isPending: isCopyPending } =
     useCopyBudget();
   const { data: allBudgetsResponse } = useAllBudgets();
@@ -40,11 +44,16 @@ const DashboardPage = () => {
     isLoading: isDashboardSummaryLoading,
     error: dashboardSummaryError,
   } = useSummary({ month: yearMonth });
+  const { mutateAsync: editBudgetMutation, isPending: isEditPending } =
+    useEditBudget();
 
   // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
   const sourceBudget = availableBudgets.find(
     (budget) => budget.month === `${sourceMonth}-01`
+  );
+  const currentBudget = availableBudgets.find(
+    (budget) => budget.month === `${yearMonth}-01`
   );
 
   const base = new Date(yearMonth);
@@ -53,6 +62,14 @@ const DashboardPage = () => {
     year: 'numeric',
     month: 'long',
   }).format(base);
+
+  const isOverAllocated = dashboardSummary
+    ? dashboardSummary.totalAllocated > dashboardSummary.totalBudget
+    : false;
+
+  const isOverSpent = dashboardSummary
+    ? dashboardSummary.totalSpent > dashboardSummary.totalBudget
+    : false;
 
   // 5. Event Handlers
   const handleClickLogout = () => {
@@ -97,7 +114,7 @@ const DashboardPage = () => {
 
     setErrorMessage('');
     try {
-      await mutateAsync({
+      await createBudgetMutation({
         month: yearMonth,
         totalBudget: amount,
       });
@@ -127,6 +144,52 @@ const DashboardPage = () => {
       if (isAxiosError(error)) {
         setErrorMessage(
           error.response?.data.message ?? 'Failed to copy budget.'
+        );
+      }
+    }
+  };
+
+  const handleShowEditBudget = () => {
+    if (!currentBudget) return;
+    setShowEditBudget(true);
+    setTotalBudget(currentBudget.total_budget);
+  };
+
+  const handleEditBudget: SubmitEventHandler<HTMLFormElement> = async (
+    event
+  ) => {
+    event.preventDefault();
+    if (!currentBudget) return;
+    const amount = Number(totalBudget);
+    if (totalBudget.trim() === '') {
+      setErrorMessage('Please enter your total budget');
+      return;
+    }
+    if (!Number.isFinite(amount)) {
+      setErrorMessage('Please enter a valid budget amount.');
+      return;
+    }
+
+    if (amount <= 0) {
+      setErrorMessage('Budget must be greater than 0.');
+      return;
+    }
+
+    setErrorMessage('');
+    try {
+      await editBudgetMutation({
+        params: { budgetId: currentBudget.id },
+        body: { totalBudget: amount },
+      });
+
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      await queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      setShowEditBudget(false);
+      setTotalBudget('');
+    } catch (error) {
+      if (isAxiosError(error)) {
+        setErrorMessage(
+          error.response?.data.message ?? 'Failed to edit budget.'
         );
       }
     }
@@ -164,7 +227,7 @@ const DashboardPage = () => {
               errorMessage={errorMessage}
               totalBudget={totalBudget}
               onTotalBudgetChange={setTotalBudget}
-              isPending={isPending}
+              isPending={isCreatePending}
               onCancel={() => setShowCreateBudget(false)}
             />
           )}
@@ -185,7 +248,33 @@ const DashboardPage = () => {
         <p>Failed to load dashboard.</p>
       ) : (
         dashboardSummary && (
-          <BudgetSummary dashboardSummary={dashboardSummary} />
+          <>
+            <BudgetSummary
+              dashboardSummary={dashboardSummary}
+              onEditTotalBudget={handleShowEditBudget}
+            />
+            {showEditBudget && (
+              <EditBudgetForm
+                onSubmit={handleEditBudget}
+                totalBudget={totalBudget}
+                onTotalBudgetChange={setTotalBudget}
+                onCancel={() => setShowEditBudget(false)}
+                isEditPending={isEditPending}
+              />
+            )}
+            {isOverAllocated && (
+              <p>
+                Your total allocations exceed your monthly budget. Please adjust
+                your allocations.
+              </p>
+            )}
+            {isOverSpent && (
+              <p>
+                Your total spending exceeds your monthly budget. You have
+                overspent your budget.
+              </p>
+            )}
+          </>
         )
       )}
 

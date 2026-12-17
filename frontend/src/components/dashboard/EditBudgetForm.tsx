@@ -1,0 +1,35 @@
+import type { SubmitEventHandler } from 'react';
+
+interface EditBudgetFormProps {
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
+  totalBudget: string;
+  onCancel: () => void;
+  onTotalBudgetChange: (value: string) => void;
+  isEditPending: boolean;
+}
+
+const EditBudgetForm = ({
+  onSubmit,
+  totalBudget,
+  onCancel,
+  onTotalBudgetChange,
+  isEditPending,
+}: EditBudgetFormProps) => {
+  return (
+    <form onSubmit={onSubmit}>
+      <label htmlFor='total-budget'>Total Budget: </label>
+      <input
+        type='number'
+        id='total-budget'
+        value={totalBudget}
+        onChange={(e) => onTotalBudgetChange(e.target.value)}
+      />
+      <button type='button' onClick={onCancel}>
+        Cancel
+      </button>
+      <button type='submit'>{isEditPending ? 'Saving...' : 'Save'}</button>
+    </form>
+  );
+};
+
+export default EditBudgetForm;

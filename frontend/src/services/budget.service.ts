@@ -4,6 +4,7 @@ import type {
   CopyBudgetResponse,
   CreateBudgetResponse,
   DashboardSummary,
+  EditBudgetResponse,
 } from '../types/budget';
 
 export interface GetSummaryParams {
@@ -57,4 +58,21 @@ export const getAllBudgets = async (): Promise<AllBudgetsResponse> => {
   return response.data;
 };
 
-export const editBudget = async () => {};
+export interface EditBudgetParams {
+  budgetId: number;
+}
+
+export interface EditBudgetBody {
+  totalBudget: number;
+}
+
+export const editBudget = async (
+  params: EditBudgetParams,
+  body: EditBudgetBody
+): Promise<EditBudgetResponse> => {
+  const response = await api.patch<EditBudgetResponse>(
+    `/budgets/${params.budgetId}`,
+    body
+  );
+  return response.data;
+};

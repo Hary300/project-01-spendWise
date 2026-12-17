@@ -3,14 +3,23 @@ import CategoryList from './CategoryList';
 
 interface BudgetSummaryProps {
   dashboardSummary: DashboardSummary;
+  onEditTotalBudget: () => void;
 }
 
-const BudgetSummary = ({ dashboardSummary }: BudgetSummaryProps) => {
+const BudgetSummary = ({
+  dashboardSummary,
+  onEditTotalBudget,
+}: BudgetSummaryProps) => {
   return (
     <>
-      <p>
-        Total Budget: <span>{dashboardSummary.totalBudget}</span>
-      </p>
+      <div>
+        <p>
+          Total Budget: <span>{dashboardSummary.totalBudget}</span>
+        </p>
+        <button onClick={onEditTotalBudget} className='bg-red-300'>
+          Edit
+        </button>
+      </div>
       <p>
         Total Allocated: <span>{dashboardSummary.totalAllocated}</span>
       </p>

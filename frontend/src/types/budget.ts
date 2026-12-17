@@ -26,11 +26,8 @@ export interface CreateBudgetResponse {
   newMonthlyBudget: NewMonthlyBudget;
 }
 
-export interface CopyMonthlyBudget {
-  id: number;
+export interface CopyMonthlyBudget extends NewMonthlyBudget {
   user_id: number;
-  month: string;
-  total_budger: string;
 }
 
 export interface CopyBudgetResponse {
@@ -43,4 +40,13 @@ export type BudgetItem = NewMonthlyBudget;
 export interface AllBudgetsResponse {
   message: string;
   allBudgets: BudgetItem[];
+}
+
+export interface EditBudget extends NewMonthlyBudget {
+  updated_at: string;
+}
+
+export interface EditBudgetResponse {
+  message: string;
+  updatedBudget: EditBudget;
 }

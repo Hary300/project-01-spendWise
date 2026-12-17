@@ -7,7 +7,7 @@ import authenticateToken from './../middleware/auth.middleware.js';
 const router = express.Router();
 
 const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '10s' });
+  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '1h' });
 };
 
 router.get('/me', authenticateToken, async (req, res) => {
