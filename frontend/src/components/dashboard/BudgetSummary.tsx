@@ -30,7 +30,12 @@ const BudgetSummary = ({
         Planned Savings: <span>{dashboardSummary.plannedSavings}</span>
       </p>
       <p>
-        Remaining Budget: <span>{dashboardSummary.remainingBudget}</span>
+        Remaining Budget:{' '}
+        <span
+          className={dashboardSummary.remainingBudget < 0 ? 'text-red-500' : ''}
+        >
+          {dashboardSummary.remainingBudget}
+        </span>
       </p>
 
       <CategoryList categories={dashboardSummary.categorySummaries} />
