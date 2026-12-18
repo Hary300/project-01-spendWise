@@ -4,11 +4,13 @@ import CategoryList from './CategoryList';
 interface BudgetSummaryProps {
   dashboardSummary: DashboardSummary;
   onEditTotalBudget: () => void;
+  onAddCategory: () => void;
 }
 
 const BudgetSummary = ({
   dashboardSummary,
   onEditTotalBudget,
+  onAddCategory,
 }: BudgetSummaryProps) => {
   return (
     <>
@@ -38,7 +40,10 @@ const BudgetSummary = ({
         </span>
       </p>
 
-      <CategoryList categories={dashboardSummary.categorySummaries} />
+      <CategoryList
+        categories={dashboardSummary.categorySummaries}
+        onAddCategory={onAddCategory}
+      />
     </>
   );
 };

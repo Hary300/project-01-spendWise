@@ -14,6 +14,7 @@ import CopyBudgetForm from '../components/dashboard/CopyBudgetForm';
 import { useEditBudget } from '../hooks/budget/useEditBudget';
 import EditBudgetForm from '../components/dashboard/EditBudgetForm';
 import { useCreateCategory } from '../hooks/category/useCreateCategory';
+import CreateCategoryForm from '../components/dashboard/CreateCategoryForm';
 
 const DashboardPage = () => {
   // 1. Navigation  & Auth
@@ -206,6 +207,30 @@ const DashboardPage = () => {
     setShowCreateCategory(true);
   };
 
+  const handleCreateCategory: SubmitEventHandler<HTMLFormElement> = async (
+    event
+  ) => {
+    event.preventDefault();
+    if (!currentBudget) return;
+    setErrorMessage('');
+    try {
+      await createCategoryMutation({
+        params: { monthlyBudgetId: currentBudget.id },
+        body: { name: categoryName },
+      });
+
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      setCategoryName('');
+      setShowCreateCategory(false);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        setErrorMessage(
+          error.response?.data.message ?? 'Failed to create category.'
+        );
+      }
+    }
+  };
+
   return (
     <>
       <h1>Dashboard</h1>
@@ -263,6 +288,7 @@ const DashboardPage = () => {
             <BudgetSummary
               dashboardSummary={dashboardSummary}
               onEditTotalBudget={handleShowEditBudget}
+              onAddCategory={handleShowCreateCategory}
             />
             {showEditBudget && (
               <EditBudgetForm
@@ -271,6 +297,15 @@ const DashboardPage = () => {
                 onTotalBudgetChange={setTotalBudget}
                 onCancel={() => setShowEditBudget(false)}
                 isEditPending={isEditPending}
+              />
+            )}
+            {showCreateCategory && (
+              <CreateCategoryForm
+                categoryName={categoryName}
+                onCategoryNameChange={setCategoryName}
+                onCancel={() => setShowCreateCategory(false)}
+                onSubmit={handleCreateCategory}
+                isPending={isCreateCategoryPending}
               />
             )}
             {isOverAllocated && (

@@ -2,8 +2,9 @@ import type { CategorySummary } from '../../types/budget';
 
 interface CategoryListProps {
   categories: CategorySummary[];
+  onAddCategory: () => void;
 }
-const CategoryList = ({ categories }: CategoryListProps) => {
+const CategoryList = ({ categories, onAddCategory }: CategoryListProps) => {
   return (
     <>
       <p className='p-4 rounded-md'>Category</p>
@@ -29,6 +30,9 @@ const CategoryList = ({ categories }: CategoryListProps) => {
           ))}
         </ul>
       )}
+      <button onClick={onAddCategory} className='bg-green-300'>
+        Add category
+      </button>
     </>
   );
 };

@@ -5,22 +5,13 @@ import authenticateToken from '../middleware/auth.middleware.js';
 const router = express.Router();
 
 router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
+  let client;
+  let transactionStarted = false;
   try {
     const monthlyBudgetId = Number(req.params.monthlyBudgetId);
     if (!Number.isInteger(monthlyBudgetId) || monthlyBudgetId <= 0) {
       return res.status(400).json({
         message: 'Invalid monthly budget id',
-      });
-    }
-
-    const budgetOwnershipCheck = await pool.query(
-      'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
-      [monthlyBudgetId, req.user.userId]
-    );
-
-    if (budgetOwnershipCheck.rows.length === 0) {
-      return res.status(404).json({
-        message: 'Monthly budget not found',
       });
     }
 
@@ -32,12 +23,38 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
       });
     }
 
-    const result = await pool.query(
+    client = await pool.connect();
+    await client.query('BEGIN');
+    transactionStarted = true;
+
+    const budgetOwnershipCheck = await client.query(
+      'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+      [monthlyBudgetId, req.user.userId]
+    );
+
+    if (budgetOwnershipCheck.rows.length === 0) {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
+      return res.status(404).json({
+        message: 'Monthly budget not found',
+      });
+    }
+
+    const result = await client.query(
       'INSERT INTO categories (monthly_budget_id, name) VALUES ($1, $2) RETURNING id, monthly_budget_id, name',
       [monthlyBudgetId, name.trim()]
     );
 
     const newCategory = result.rows[0];
+
+    await client.query(
+      'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, $2, $3, $4, $5)',
+      [monthlyBudgetId, newCategory.id, 'category', 0, 0]
+    );
+
+    await client.query('COMMIT');
+    transactionStarted = false;
+
     return res.status(201).json({
       message: 'Category created successfully',
       newCategory,
@@ -45,9 +62,22 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
   } catch (error) {
     console.error('Failed to create category:', error);
 
+    if (client && transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+        transactionStarted = false;
+      } catch (rollbackError) {
+        console.error('Rollback error:', rollbackError);
+      }
+    }
+
     return res.status(500).json({
       message: 'Internal server error',
     });
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 });
 
