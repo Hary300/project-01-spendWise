@@ -50,3 +50,14 @@ export interface EditBudgetResponse {
   message: string;
   updatedBudget: EditBudget;
 }
+
+export interface NewCategory {
+  id: number;
+  monthly_budget_id: number;
+  name: string;
+}
+
+export interface CreateCategoryResponse {
+  message: string;
+  newCategory: NewCategory;
+}

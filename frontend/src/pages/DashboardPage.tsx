@@ -13,6 +13,7 @@ import CreateBudgetForm from '../components/dashboard/CreateBudgetForm';
 import CopyBudgetForm from '../components/dashboard/CopyBudgetForm';
 import { useEditBudget } from '../hooks/budget/useEditBudget';
 import EditBudgetForm from '../components/dashboard/EditBudgetForm';
+import { useCreateCategory } from '../hooks/category/useCreateCategory';
 
 const DashboardPage = () => {
   // 1. Navigation  & Auth
@@ -28,9 +29,11 @@ const DashboardPage = () => {
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [showCopyBudget, setShowCopyBudget] = useState(false);
   const [showEditBudget, setShowEditBudget] = useState(false);
+  const [showCreateCategory, setShowCreateCategory] = useState(false);
   const [totalBudget, setTotalBudget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [sourceMonth, setSourceMonth] = useState('');
+  const [categoryName, setCategoryName] = useState('');
 
   // 3. React Query
   const queryClient = useQueryClient();
@@ -46,6 +49,10 @@ const DashboardPage = () => {
   } = useSummary({ month: yearMonth });
   const { mutateAsync: editBudgetMutation, isPending: isEditPending } =
     useEditBudget();
+  const {
+    mutateAsync: createCategoryMutation,
+    isPending: isCreateCategoryPending,
+  } = useCreateCategory();
 
   // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
@@ -193,6 +200,10 @@ const DashboardPage = () => {
         );
       }
     }
+  };
+
+  const handleShowCreateCategory = () => {
+    setShowCreateCategory(true);
   };
 
   return (

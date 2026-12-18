@@ -6,13 +6,13 @@ interface CategoryListProps {
 const CategoryList = ({ categories }: CategoryListProps) => {
   return (
     <>
-      <p>Category</p>
+      <p className='p-4 rounded-md'>Category</p>
       {categories.length === 0 ? (
         <p>No categories allocated yet.</p>
       ) : (
-        <ul>
+        <ul className='flex flex-col gap-4'>
           {categories.map((category) => (
-            <li key={category.categoryName}>
+            <li key={category.categoryName} className='border rounded-md p-4'>
               <p>
                 Category name: <span>{category.categoryName}</span>
               </p>
