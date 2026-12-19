@@ -24,8 +24,12 @@ import { useEditAllocation } from '../hooks/allocation/useEditAllocation';
 import type {
   EditAllocationBody,
   EditAllocationParams,
+  EditSpentAllocationBody,
+  EditSpentAllocationParams,
 } from '../services/allocation.service';
 import EditAllocationForm from '../components/dashboard/EditAllocationForm';
+import { useEditSpentAllocation } from '../hooks/allocation/useEditSpentAllocation';
+import EditSpentForm from '../components/dashboard/EditSpentForm';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -51,6 +55,7 @@ const DashboardPage = () => {
   const [showEditCategory, setShowEditCategory] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [showEditAllocation, setShowEditAllocation] = useState(false);
+  const [showEditSpent, setShowEditSpent] = useState(false);
 
   const [totalBudget, setTotalBudget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -58,6 +63,7 @@ const DashboardPage = () => {
   const [categoryName, setCategoryName] = useState('');
   const [editCategoryName, setEditCategoryName] = useState('');
   const [allocationAmount, setAllocationAmount] = useState('');
+  const [totalSpentInput, setTotalSpentInput] = useState('');
 
   const [categoryToEdit, setCategoryToEdit] = useState<CategorySummary | null>(
     null
@@ -66,6 +72,8 @@ const DashboardPage = () => {
     useState<CategorySummary | null>(null);
   const [allocationToEdit, setAllocationToEdit] =
     useState<AllocationToEdit | null>(null);
+  const [spentAllocationToEdit, setSpentAllocationToEdit] =
+    useState<CategorySummary | null>(null);
 
   // 3. React Query
   const queryClient = useQueryClient();
@@ -97,6 +105,10 @@ const DashboardPage = () => {
     mutateAsync: editAllocationMutation,
     isPending: isEditAllocationPending,
   } = useEditAllocation();
+  const {
+    mutateAsync: editSpentAllocation,
+    isPending: isEditSpentAllocationPending,
+  } = useEditSpentAllocation();
 
   // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
@@ -428,6 +440,63 @@ const DashboardPage = () => {
     setShowEditAllocation(true);
   };
 
+  const handleShowEditSpent = (category: CategorySummary) => {
+    setSpentAllocationToEdit(category);
+    setTotalSpentInput(String(category.categorySpent));
+    setShowEditSpent(true);
+  };
+
+  const handleEditSpent: SubmitEventHandler<HTMLFormElement> = async (
+    event
+  ) => {
+    event.preventDefault();
+    if (!currentBudget) return;
+    if (!spentAllocationToEdit) return;
+    if (totalSpentInput.trim() === '') {
+      setErrorMessage('Total spent is required');
+      return;
+    }
+
+    const amount = Number(totalSpentInput.trim());
+    if (!Number.isFinite(amount)) {
+      setErrorMessage('Please enter a valid total spent amount.');
+      return;
+    }
+    if (amount < 0) {
+      setErrorMessage('Amount cannot be negative.');
+      return;
+    }
+
+    setErrorMessage('');
+    try {
+      const params: EditSpentAllocationParams = {
+        monthlyBudgetId: currentBudget.id,
+        allocationId: spentAllocationToEdit.allocationId,
+      };
+
+      const body: EditSpentAllocationBody = {
+        totalSpent: amount,
+      };
+      await editSpentAllocation({ params, body });
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      setSpentAllocationToEdit(null);
+      setTotalSpentInput('');
+      setShowEditSpent(false);
+    } catch (error) {
+      if (isAxiosError<{ message: string }>(error)) {
+        setErrorMessage(
+          error.response?.data.message ?? 'Failed to edit total spent.'
+        );
+      }
+    }
+  };
+
+  const handleCancelEditSpent = () => {
+    setShowEditSpent(false);
+    setSpentAllocationToEdit(null);
+    setErrorMessage('');
+  };
+
   return (
     <>
       <h1>Dashboard</h1>
@@ -490,6 +559,7 @@ const DashboardPage = () => {
               onDeleteCategory={handleShowDeleteCategory}
               onEditCategoryAllocation={handleShowEditAllocation}
               onEditSavingsAllocation={handleShowEditSavingsAllocation}
+              onEditSpent={handleShowEditSpent}
             />
             {showEditBudget && (
               <EditBudgetForm
@@ -538,6 +608,17 @@ const DashboardPage = () => {
                 isPending={isEditAllocationPending}
                 allocationName={allocationToEdit.allocationName}
                 errorMessage={errorMessage}
+              />
+            )}
+            {showEditSpent && spentAllocationToEdit && (
+              <EditSpentForm
+                onSubmit={handleEditSpent}
+                categoryName={spentAllocationToEdit.categoryName}
+                currentTotalSpent={totalSpentInput}
+                onEditSpentChange={setTotalSpentInput}
+                errorMessage={errorMessage}
+                isPending={isEditSpentAllocationPending}
+                onCancel={handleCancelEditSpent}
               />
             )}
             {isOverAllocated && (
