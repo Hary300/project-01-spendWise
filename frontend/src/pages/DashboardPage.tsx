@@ -15,6 +15,8 @@ import { useEditBudget } from '../hooks/budget/useEditBudget';
 import EditBudgetForm from '../components/dashboard/EditBudgetForm';
 import { useCreateCategory } from '../hooks/category/useCreateCategory';
 import CreateCategoryForm from '../components/dashboard/CreateCategoryForm';
+import { useEditCategory } from '../hooks/category/useEditCategory';
+import type { NewCategory } from '../types/category';
 
 const DashboardPage = () => {
   // 1. Navigation  & Auth
@@ -31,10 +33,15 @@ const DashboardPage = () => {
   const [showCopyBudget, setShowCopyBudget] = useState(false);
   const [showEditBudget, setShowEditBudget] = useState(false);
   const [showCreateCategory, setShowCreateCategory] = useState(false);
+  const [showEditCategory, setShowEditCategory] = useState(false);
   const [totalBudget, setTotalBudget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [sourceMonth, setSourceMonth] = useState('');
   const [categoryName, setCategoryName] = useState('');
+  const [editCategoryName, setEditCategoryName] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<NewCategory | null>(
+    null
+  );
 
   // 3. React Query
   const queryClient = useQueryClient();
@@ -54,6 +61,10 @@ const DashboardPage = () => {
     mutateAsync: createCategoryMutation,
     isPending: isCreateCategoryPending,
   } = useCreateCategory();
+  const {
+    mutateAsync: editCategoryMutation,
+    isPending: isEditCategoryPending,
+  } = useEditCategory();
 
   // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
@@ -212,6 +223,10 @@ const DashboardPage = () => {
   ) => {
     event.preventDefault();
     if (!currentBudget) return;
+    if (categoryName.trim() === '') {
+      setErrorMessage('Category name is required');
+      return;
+    }
     setErrorMessage('');
     try {
       await createCategoryMutation({
@@ -226,6 +241,44 @@ const DashboardPage = () => {
       if (isAxiosError(error)) {
         setErrorMessage(
           error.response?.data.message ?? 'Failed to create category.'
+        );
+      }
+    }
+  };
+
+  const handleShowEditCategory = (category: NewCategory) => {
+    setSelectedCategory(category);
+    setEditCategoryName(category.name);
+    setShowEditCategory(true);
+  };
+
+  const handleEditCategory: SubmitEventHandler<HTMLFormElement> = async (
+    event
+  ) => {
+    event.preventDefault();
+    if (!currentBudget) return;
+    if (!selectedCategory) return;
+    if (editCategoryName.trim() === '') {
+      setErrorMessage('Category name is required');
+      return;
+    }
+    setErrorMessage('');
+    try {
+      await editCategoryMutation({
+        params: {
+          monthlyBudgetId: currentBudget.id,
+          categoryId: selectedCategory.id,
+        },
+        body: { name: editCategoryName },
+      });
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      setEditCategoryName('');
+      setShowEditCategory(false);
+      setSelectedCategory(null);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        setErrorMessage(
+          error.response?.data.message ?? 'Failed to edit category.'
         );
       }
     }
