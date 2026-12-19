@@ -3,8 +3,13 @@ import type { CategorySummary } from '../../types/budget';
 interface CategoryListProps {
   categories: CategorySummary[];
   onAddCategory: () => void;
+  onEditCategory: (category: CategorySummary) => void;
 }
-const CategoryList = ({ categories, onAddCategory }: CategoryListProps) => {
+const CategoryList = ({
+  categories,
+  onAddCategory,
+  onEditCategory,
+}: CategoryListProps) => {
   return (
     <>
       <p className='p-4 rounded-md'>Category</p>
@@ -14,9 +19,17 @@ const CategoryList = ({ categories, onAddCategory }: CategoryListProps) => {
         <ul className='flex flex-col gap-4'>
           {categories.map((category) => (
             <li key={category.categoryName} className='border rounded-md p-4'>
-              <p>
-                Category name: <span>{category.categoryName}</span>
-              </p>
+              <div>
+                <p>
+                  Category name: <span>{category.categoryName}</span>
+                </p>
+                <button
+                  onClick={() => onEditCategory(category)}
+                  className='bg-amber-600'
+                >
+                  Edit
+                </button>
+              </div>
               <p>
                 Amount: <span>{category.amount}</span>
               </p>

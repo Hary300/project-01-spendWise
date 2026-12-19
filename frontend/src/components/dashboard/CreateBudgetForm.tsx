@@ -25,6 +25,7 @@ const CreateBudgetForm = ({
         <label htmlFor='total-budget'>Total Budget: </label>
         <input
           id='total-budget'
+          name='total-budget'
           type='number'
           min='0'
           placeholder='Enter total budget'

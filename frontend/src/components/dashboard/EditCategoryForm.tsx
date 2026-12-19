@@ -1,0 +1,41 @@
+import type { SubmitEventHandler } from 'react';
+
+interface EditCategoryFormProps {
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
+  currentName: string;
+  onEditCategoryNameChange: (value: string) => void;
+  onCancel: () => void;
+  isPending: boolean;
+  errorMessage: string;
+}
+
+const EditCategoryForm = ({
+  onSubmit,
+  currentName,
+  onEditCategoryNameChange,
+  onCancel,
+  isPending,
+  errorMessage,
+}: EditCategoryFormProps) => {
+  return (
+    <form onSubmit={onSubmit}>
+      <label htmlFor='name'>Name:</label>
+      <input
+        type='text'
+        name='name'
+        id='name'
+        value={currentName}
+        onChange={(e) => onEditCategoryNameChange(e.target.value)}
+      />
+      {errorMessage && <p className='text-red-500'>{errorMessage}</p>}
+      <button type='button' onClick={onCancel} className='bg-red-400'>
+        Cancel
+      </button>
+      <button type='submit' className='bg-green-300'>
+        {isPending ? 'Saving...' : 'Save'}
+      </button>
+    </form>
+  );
+};
+
+export default EditCategoryForm;

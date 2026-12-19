@@ -1,16 +1,18 @@
-import type { DashboardSummary } from '../../types/budget';
+import type { CategorySummary, DashboardSummary } from '../../types/budget';
 import CategoryList from './CategoryList';
 
 interface BudgetSummaryProps {
   dashboardSummary: DashboardSummary;
   onEditTotalBudget: () => void;
   onAddCategory: () => void;
+  onEditCategory: (category: CategorySummary) => void;
 }
 
 const BudgetSummary = ({
   dashboardSummary,
   onEditTotalBudget,
   onAddCategory,
+  onEditCategory,
 }: BudgetSummaryProps) => {
   return (
     <>
@@ -43,6 +45,7 @@ const BudgetSummary = ({
       <CategoryList
         categories={dashboardSummary.categorySummaries}
         onAddCategory={onAddCategory}
+        onEditCategory={onEditCategory}
       />
     </>
   );

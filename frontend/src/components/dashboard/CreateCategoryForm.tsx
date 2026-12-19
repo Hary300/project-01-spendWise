@@ -6,6 +6,7 @@ interface CreateCategoryFormProps {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   onCancel: () => void;
   isPending: boolean;
+  errorMessage: string;
 }
 
 const CreateCategoryForm = ({
@@ -14,6 +15,7 @@ const CreateCategoryForm = ({
   onCancel,
   isPending,
   categoryName,
+  errorMessage,
 }: CreateCategoryFormProps) => {
   return (
     <form onSubmit={onSubmit}>
@@ -21,9 +23,11 @@ const CreateCategoryForm = ({
       <input
         type='text'
         id='name'
+        name='name'
         value={categoryName}
         onChange={(e) => onCategoryNameChange(e.target.value)}
       />
+      {errorMessage && <p className='text-red-500'>{errorMessage}</p>}
       <button type='button' onClick={onCancel}>
         Cancel
       </button>

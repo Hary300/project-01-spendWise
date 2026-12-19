@@ -1,4 +1,5 @@
 export interface CategorySummary {
+  id: number;
   categoryName: string;
   amount: number;
   categorySpent: number;

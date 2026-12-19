@@ -16,7 +16,8 @@ import EditBudgetForm from '../components/dashboard/EditBudgetForm';
 import { useCreateCategory } from '../hooks/category/useCreateCategory';
 import CreateCategoryForm from '../components/dashboard/CreateCategoryForm';
 import { useEditCategory } from '../hooks/category/useEditCategory';
-import type { NewCategory } from '../types/category';
+import type { CategorySummary } from '../types/budget';
+import EditCategoryForm from '../components/dashboard/EditCategoryForm';
 
 const DashboardPage = () => {
   // 1. Navigation  & Auth
@@ -39,9 +40,8 @@ const DashboardPage = () => {
   const [sourceMonth, setSourceMonth] = useState('');
   const [categoryName, setCategoryName] = useState('');
   const [editCategoryName, setEditCategoryName] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<NewCategory | null>(
-    null
-  );
+  const [selectedCategory, setSelectedCategory] =
+    useState<CategorySummary | null>(null);
 
   // 3. React Query
   const queryClient = useQueryClient();
@@ -246,9 +246,9 @@ const DashboardPage = () => {
     }
   };
 
-  const handleShowEditCategory = (category: NewCategory) => {
+  const handleShowEditCategory = (category: CategorySummary) => {
     setSelectedCategory(category);
-    setEditCategoryName(category.name);
+    setEditCategoryName(category.categoryName);
     setShowEditCategory(true);
   };
 
@@ -282,6 +282,13 @@ const DashboardPage = () => {
         );
       }
     }
+  };
+
+  const handleCancelEditCategory = () => {
+    setShowEditCategory(false);
+    setEditCategoryName('');
+    setSelectedCategory(null);
+    setErrorMessage('');
   };
 
   return (
@@ -342,13 +349,14 @@ const DashboardPage = () => {
               dashboardSummary={dashboardSummary}
               onEditTotalBudget={handleShowEditBudget}
               onAddCategory={handleShowCreateCategory}
+              onEditCategory={handleShowEditCategory}
             />
             {showEditBudget && (
               <EditBudgetForm
                 onSubmit={handleEditBudget}
                 totalBudget={totalBudget}
                 onTotalBudgetChange={setTotalBudget}
-                onCancel={() => setShowEditBudget(false)}
+                onCancel={handleCancelEditCategory}
                 isEditPending={isEditPending}
               />
             )}
@@ -359,6 +367,17 @@ const DashboardPage = () => {
                 onCancel={() => setShowCreateCategory(false)}
                 onSubmit={handleCreateCategory}
                 isPending={isCreateCategoryPending}
+                errorMessage={errorMessage}
+              />
+            )}
+            {showEditCategory && (
+              <EditCategoryForm
+                onSubmit={handleEditCategory}
+                currentName={editCategoryName}
+                onEditCategoryNameChange={setEditCategoryName}
+                onCancel={() => setShowEditCategory(false)}
+                isPending={isEditCategoryPending}
+                errorMessage={errorMessage}
               />
             )}
             {isOverAllocated && (

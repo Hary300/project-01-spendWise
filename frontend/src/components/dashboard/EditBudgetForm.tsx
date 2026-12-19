@@ -20,6 +20,7 @@ const EditBudgetForm = ({
       <label htmlFor='total-budget'>Total Budget: </label>
       <input
         type='number'
+        name='total-budget'
         id='total-budget'
         value={totalBudget}
         onChange={(e) => onTotalBudgetChange(e.target.value)}
