@@ -6,6 +6,7 @@ interface BudgetSummaryProps {
   onEditTotalBudget: () => void;
   onAddCategory: () => void;
   onEditCategory: (category: CategorySummary) => void;
+  onDeleteCategory: (category: CategorySummary) => void;
 }
 
 const BudgetSummary = ({
@@ -13,6 +14,7 @@ const BudgetSummary = ({
   onEditTotalBudget,
   onAddCategory,
   onEditCategory,
+  onDeleteCategory,
 }: BudgetSummaryProps) => {
   return (
     <>
@@ -46,6 +48,7 @@ const BudgetSummary = ({
         categories={dashboardSummary.categorySummaries}
         onAddCategory={onAddCategory}
         onEditCategory={onEditCategory}
+        onDeleteCategory={onDeleteCategory}
       />
     </>
   );

@@ -1,3 +1,5 @@
+import type { NewMonthlyBudget } from './budget';
+
 export interface NewCategory {
   id: number;
   monthly_budget_id: number;
@@ -16,4 +18,11 @@ export interface EditedCategory extends NewCategory {
 export interface EditCategoryResponse {
   message: string;
   editedCategory: EditedCategory;
+}
+
+export type DeletedCategory = NewMonthlyBudget;
+
+export interface DeleteCategoryResponse {
+  message: string;
+  deletedCategory: DeletedCategory;
 }

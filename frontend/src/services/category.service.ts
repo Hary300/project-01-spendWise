@@ -1,6 +1,7 @@
 import api from '../api/axiosInstance';
 import type {
   CreateCategoryResponse,
+  DeleteCategoryResponse,
   EditCategoryResponse,
 } from '../types/category';
 
@@ -39,6 +40,17 @@ export const editCategory = async (
   const response = await api.patch<EditCategoryResponse>(
     `/categories/${params.monthlyBudgetId}/${params.categoryId}`,
     body
+  );
+  return response.data;
+};
+
+export type DeleteCategoryParams = EditCategoryParams;
+
+export const deleteCategory = async (
+  params: DeleteCategoryParams
+): Promise<DeleteCategoryResponse> => {
+  const response = await api.delete<DeleteCategoryResponse>(
+    `/categories/${params.monthlyBudgetId}/${params.categoryId}`
   );
   return response.data;
 };

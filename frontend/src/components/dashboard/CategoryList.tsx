@@ -4,11 +4,13 @@ interface CategoryListProps {
   categories: CategorySummary[];
   onAddCategory: () => void;
   onEditCategory: (category: CategorySummary) => void;
+  onDeleteCategory: (category: CategorySummary) => void;
 }
 const CategoryList = ({
   categories,
   onAddCategory,
   onEditCategory,
+  onDeleteCategory,
 }: CategoryListProps) => {
   return (
     <>
@@ -27,7 +29,13 @@ const CategoryList = ({
                   onClick={() => onEditCategory(category)}
                   className='bg-amber-600'
                 >
-                  Edit
+                  Edit Category Name
+                </button>
+                <button
+                  onClick={() => onDeleteCategory(category)}
+                  className='bg-green-400'
+                >
+                  Delete Category
                 </button>
               </div>
               <p>

@@ -18,6 +18,8 @@ import CreateCategoryForm from '../components/dashboard/CreateCategoryForm';
 import { useEditCategory } from '../hooks/category/useEditCategory';
 import type { CategorySummary } from '../types/budget';
 import EditCategoryForm from '../components/dashboard/EditCategoryForm';
+import { useDeleteCategory } from '../hooks/category/useDeleteCategory';
+import DeleteCategoryConfirmation from '../components/dashboard/DeleteCategoryConfirmation';
 
 const DashboardPage = () => {
   // 1. Navigation  & Auth
@@ -35,12 +37,15 @@ const DashboardPage = () => {
   const [showEditBudget, setShowEditBudget] = useState(false);
   const [showCreateCategory, setShowCreateCategory] = useState(false);
   const [showEditCategory, setShowEditCategory] = useState(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [totalBudget, setTotalBudget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [sourceMonth, setSourceMonth] = useState('');
   const [categoryName, setCategoryName] = useState('');
   const [editCategoryName, setEditCategoryName] = useState('');
   const [selectedCategory, setSelectedCategory] =
+    useState<CategorySummary | null>(null);
+  const [categoryToDelete, setCategoryToDelete] =
     useState<CategorySummary | null>(null);
 
   // 3. React Query
@@ -65,6 +70,10 @@ const DashboardPage = () => {
     mutateAsync: editCategoryMutation,
     isPending: isEditCategoryPending,
   } = useEditCategory();
+  const {
+    mutateAsync: deleteCategoryMutation,
+    isPending: isDeleteCategoryPending,
+  } = useDeleteCategory();
 
   // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
@@ -276,7 +285,7 @@ const DashboardPage = () => {
       setShowEditCategory(false);
       setSelectedCategory(null);
     } catch (error) {
-      if (isAxiosError(error)) {
+      if (isAxiosError<{ message: string }>(error)) {
         setErrorMessage(
           error.response?.data.message ?? 'Failed to edit category.'
         );
@@ -288,6 +297,39 @@ const DashboardPage = () => {
     setShowEditCategory(false);
     setEditCategoryName('');
     setSelectedCategory(null);
+    setErrorMessage('');
+  };
+
+  const handleShowDeleteCategory = (category: CategorySummary) => {
+    setCategoryToDelete(category);
+    setShowDeleteConfirmation(true);
+    setErrorMessage('');
+  };
+
+  const handleDeleteCategory = async () => {
+    if (!currentBudget) return;
+    if (!categoryToDelete) return;
+    setErrorMessage('');
+    try {
+      await deleteCategoryMutation({
+        monthlyBudgetId: currentBudget.id,
+        categoryId: categoryToDelete.id,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      setCategoryToDelete(null);
+      setShowDeleteConfirmation(false);
+    } catch (error) {
+      if (isAxiosError<{ message: string }>(error)) {
+        setErrorMessage(
+          error.response?.data.message ?? 'Failed to delete category.'
+        );
+      }
+    }
+  };
+
+  const handleCancelDeleteCategory = () => {
+    setShowDeleteConfirmation(false);
+    setCategoryToDelete(null);
     setErrorMessage('');
   };
 
@@ -350,6 +392,7 @@ const DashboardPage = () => {
               onEditTotalBudget={handleShowEditBudget}
               onAddCategory={handleShowCreateCategory}
               onEditCategory={handleShowEditCategory}
+              onDeleteCategory={handleShowDeleteCategory}
             />
             {showEditBudget && (
               <EditBudgetForm
@@ -377,6 +420,15 @@ const DashboardPage = () => {
                 onEditCategoryNameChange={setEditCategoryName}
                 onCancel={() => setShowEditCategory(false)}
                 isPending={isEditCategoryPending}
+                errorMessage={errorMessage}
+              />
+            )}
+            {showDeleteConfirmation && categoryToDelete && (
+              <DeleteCategoryConfirmation
+                onConfirm={handleDeleteCategory}
+                categoryName={categoryToDelete.categoryName}
+                onCancel={handleCancelDeleteCategory}
+                isPending={isDeleteCategoryPending}
                 errorMessage={errorMessage}
               />
             )}
