@@ -13,6 +13,7 @@ export interface DashboardSummary {
   totalAllocated: number;
   totalSpent: number;
   plannedSavings: number;
+  savingsAllocationId: number;
   remainingBudget: number;
   categorySummaries: CategorySummary[];
 }

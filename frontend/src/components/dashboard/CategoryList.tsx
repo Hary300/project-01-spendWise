@@ -5,12 +5,14 @@ interface CategoryListProps {
   onAddCategory: () => void;
   onEditCategory: (category: CategorySummary) => void;
   onDeleteCategory: (category: CategorySummary) => void;
+  onEditAllocation: (category: CategorySummary) => void;
 }
 const CategoryList = ({
   categories,
   onAddCategory,
   onEditCategory,
   onDeleteCategory,
+  onEditAllocation,
 }: CategoryListProps) => {
   return (
     <>
@@ -38,9 +40,17 @@ const CategoryList = ({
                   Delete Category
                 </button>
               </div>
-              <p>
-                Amount: <span>{category.amount}</span>
-              </p>
+              <div>
+                <p>
+                  Amount: <span>{category.amount}</span>
+                </p>
+                <button
+                  onClick={() => onEditAllocation(category)}
+                  className='bg-indigo-500'
+                >
+                  Edit Allocation
+                </button>
+              </div>
               <p>
                 Category Spent: <span>{category.categorySpent}</span>
               </p>

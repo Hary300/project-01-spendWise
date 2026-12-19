@@ -13,12 +13,6 @@ interface VariableType {
 export const useEditAllocation = () => {
   return useMutation({
     mutationFn: ({ params, body }: VariableType) =>
-      editAllocation(
-        {
-          monthlyBudgetId: params.monthlyBudgetId,
-          allocationId: params.allocationId,
-        },
-        body
-      ),
+      editAllocation(params, body),
   });
 };

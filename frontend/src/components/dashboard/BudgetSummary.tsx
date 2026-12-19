@@ -7,6 +7,8 @@ interface BudgetSummaryProps {
   onAddCategory: () => void;
   onEditCategory: (category: CategorySummary) => void;
   onDeleteCategory: (category: CategorySummary) => void;
+  onEditCategoryAllocation: (category: CategorySummary) => void;
+  onEditSavingsAllocation: () => void;
 }
 
 const BudgetSummary = ({
@@ -15,6 +17,8 @@ const BudgetSummary = ({
   onAddCategory,
   onEditCategory,
   onDeleteCategory,
+  onEditCategoryAllocation,
+  onEditSavingsAllocation,
 }: BudgetSummaryProps) => {
   return (
     <>
@@ -32,9 +36,14 @@ const BudgetSummary = ({
       <p>
         Total Spent: <span>{dashboardSummary.totalSpent}</span>
       </p>
-      <p>
-        Planned Savings: <span>{dashboardSummary.plannedSavings}</span>
-      </p>
+      <div>
+        <p>
+          Planned Savings: <span>{dashboardSummary.plannedSavings}</span>
+        </p>
+        <button className='bg-gray-500' onClick={onEditSavingsAllocation}>
+          Edit savings
+        </button>
+      </div>
       <p>
         Remaining Budget:{' '}
         <span
@@ -49,6 +58,7 @@ const BudgetSummary = ({
         onAddCategory={onAddCategory}
         onEditCategory={onEditCategory}
         onDeleteCategory={onDeleteCategory}
+        onEditAllocation={onEditCategoryAllocation}
       />
     </>
   );

@@ -20,6 +20,18 @@ import type { CategorySummary } from '../types/budget';
 import EditCategoryForm from '../components/dashboard/EditCategoryForm';
 import { useDeleteCategory } from '../hooks/category/useDeleteCategory';
 import DeleteCategoryConfirmation from '../components/dashboard/DeleteCategoryConfirmation';
+import { useEditAllocation } from '../hooks/allocation/useEditAllocation';
+import type {
+  EditAllocationBody,
+  EditAllocationParams,
+} from '../services/allocation.service';
+import EditAllocationForm from '../components/dashboard/EditAllocationForm';
+
+interface AllocationToEdit {
+  allocationId: number;
+  allocationName: string;
+  amount: number;
+}
 
 const DashboardPage = () => {
   // 1. Navigation  & Auth
@@ -38,15 +50,22 @@ const DashboardPage = () => {
   const [showCreateCategory, setShowCreateCategory] = useState(false);
   const [showEditCategory, setShowEditCategory] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [showEditAllocation, setShowEditAllocation] = useState(false);
+
   const [totalBudget, setTotalBudget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [sourceMonth, setSourceMonth] = useState('');
   const [categoryName, setCategoryName] = useState('');
   const [editCategoryName, setEditCategoryName] = useState('');
-  const [selectedCategory, setSelectedCategory] =
-    useState<CategorySummary | null>(null);
+  const [allocationAmount, setAllocationAmount] = useState('');
+
+  const [categoryToEdit, setCategoryToEdit] = useState<CategorySummary | null>(
+    null
+  );
   const [categoryToDelete, setCategoryToDelete] =
     useState<CategorySummary | null>(null);
+  const [allocationToEdit, setAllocationToEdit] =
+    useState<AllocationToEdit | null>(null);
 
   // 3. React Query
   const queryClient = useQueryClient();
@@ -74,6 +93,10 @@ const DashboardPage = () => {
     mutateAsync: deleteCategoryMutation,
     isPending: isDeleteCategoryPending,
   } = useDeleteCategory();
+  const {
+    mutateAsync: editAllocationMutation,
+    isPending: isEditAllocationPending,
+  } = useEditAllocation();
 
   // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
@@ -256,7 +279,7 @@ const DashboardPage = () => {
   };
 
   const handleShowEditCategory = (category: CategorySummary) => {
-    setSelectedCategory(category);
+    setCategoryToEdit(category);
     setEditCategoryName(category.categoryName);
     setShowEditCategory(true);
   };
@@ -266,7 +289,7 @@ const DashboardPage = () => {
   ) => {
     event.preventDefault();
     if (!currentBudget) return;
-    if (!selectedCategory) return;
+    if (!categoryToEdit) return;
     if (editCategoryName.trim() === '') {
       setErrorMessage('Category name is required');
       return;
@@ -276,14 +299,14 @@ const DashboardPage = () => {
       await editCategoryMutation({
         params: {
           monthlyBudgetId: currentBudget.id,
-          categoryId: selectedCategory.id,
+          categoryId: categoryToEdit.id,
         },
         body: { name: editCategoryName },
       });
       await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
       setEditCategoryName('');
       setShowEditCategory(false);
-      setSelectedCategory(null);
+      setCategoryToEdit(null);
     } catch (error) {
       if (isAxiosError<{ message: string }>(error)) {
         setErrorMessage(
@@ -296,7 +319,7 @@ const DashboardPage = () => {
   const handleCancelEditCategory = () => {
     setShowEditCategory(false);
     setEditCategoryName('');
-    setSelectedCategory(null);
+    setCategoryToEdit(null);
     setErrorMessage('');
   };
 
@@ -331,6 +354,78 @@ const DashboardPage = () => {
     setShowDeleteConfirmation(false);
     setCategoryToDelete(null);
     setErrorMessage('');
+  };
+
+  const handleShowEditAllocation = (category: CategorySummary) => {
+    setAllocationToEdit({
+      allocationId: category.allocationId,
+      allocationName: category.categoryName,
+      amount: category.amount,
+    });
+
+    setAllocationAmount(String(category.amount));
+    setShowEditAllocation(true);
+  };
+
+  const handleEditAllocation: SubmitEventHandler<HTMLFormElement> = async (
+    event
+  ) => {
+    event.preventDefault();
+    if (!currentBudget || !allocationToEdit) return;
+    if (allocationAmount.trim() === '') {
+      setErrorMessage('Amount is required');
+      return;
+    }
+
+    const amount = Number(allocationAmount);
+
+    if (!Number.isFinite(amount)) {
+      setErrorMessage('Please enter a valid budget amount.');
+      return;
+    }
+
+    if (amount < 0) {
+      setErrorMessage('Amount cannot be negative.');
+      return;
+    }
+
+    setErrorMessage('');
+    try {
+      const params: EditAllocationParams = {
+        monthlyBudgetId: currentBudget.id,
+        allocationId: allocationToEdit.allocationId,
+      };
+      const body: EditAllocationBody = {
+        amount,
+      };
+      await editAllocationMutation({ params, body });
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      setShowEditAllocation(false);
+      setAllocationToEdit(null);
+    } catch (error) {
+      if (isAxiosError<{ message: string }>(error)) {
+        setErrorMessage(
+          error.response?.data.message ?? 'Failed to edit allocation.'
+        );
+      }
+    }
+  };
+
+  const handleCancelEditAllocation = () => {
+    setShowEditAllocation(false);
+    setAllocationToEdit(null);
+    setErrorMessage('');
+  };
+
+  const handleShowEditSavingsAllocation = () => {
+    if (!dashboardSummary) return;
+    setAllocationToEdit({
+      allocationId: dashboardSummary.savingsAllocationId,
+      allocationName: 'Savings',
+      amount: dashboardSummary.plannedSavings,
+    });
+    setAllocationAmount(String(dashboardSummary.plannedSavings));
+    setShowEditAllocation(true);
   };
 
   return (
@@ -393,6 +488,8 @@ const DashboardPage = () => {
               onAddCategory={handleShowCreateCategory}
               onEditCategory={handleShowEditCategory}
               onDeleteCategory={handleShowDeleteCategory}
+              onEditCategoryAllocation={handleShowEditAllocation}
+              onEditSavingsAllocation={handleShowEditSavingsAllocation}
             />
             {showEditBudget && (
               <EditBudgetForm
@@ -429,6 +526,17 @@ const DashboardPage = () => {
                 categoryName={categoryToDelete.categoryName}
                 onCancel={handleCancelDeleteCategory}
                 isPending={isDeleteCategoryPending}
+                errorMessage={errorMessage}
+              />
+            )}
+            {showEditAllocation && allocationToEdit && (
+              <EditAllocationForm
+                onSubmit={handleEditAllocation}
+                onCancel={handleCancelEditAllocation}
+                currentAmount={allocationAmount}
+                onEditAllocationChange={setAllocationAmount}
+                isPending={isEditAllocationPending}
+                allocationName={allocationToEdit.allocationName}
                 errorMessage={errorMessage}
               />
             )}

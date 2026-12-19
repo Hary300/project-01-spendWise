@@ -365,6 +365,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
       totalAllocated,
       totalSpent,
       plannedSavings,
+      savingsAllocationId: savingsAllocation.allocation_id,
       remainingBudget,
       categorySummaries,
     });
