@@ -225,14 +225,14 @@ router.patch(
         [amount, allocationId, monthlyBudgetId]
       );
 
-      const updatedAllocation = result.rows[0];
+      const editedAllocation = result.rows[0];
 
       return res.status(200).json({
-        message: 'Budget allocation updated successfully',
-        updatedAllocation,
+        message: 'Budget allocation edited successfully',
+        editedAllocation,
       });
     } catch (error) {
-      console.error('Failed to update allocation:', error);
+      console.error('Failed to edit allocation:', error);
 
       return res.status(500).json({
         message: 'Internal server error',
@@ -367,14 +367,14 @@ router.patch(
         [totalSpent, allocationId, monthlyBudgetId]
       );
 
-      const updatedSpentAllocation = result.rows[0];
+      const editedSpentAllocation = result.rows[0];
 
       return res.status(200).json({
-        message: 'Spending updated successfully',
-        updatedSpentAllocation,
+        message: 'Spending edited successfully',
+        editedSpentAllocation,
       });
     } catch (error) {
-      console.error('Failed to update spending:', error);
+      console.error('Failed to edit spending:', error);
 
       return res.status(500).json({
         message: 'Internal server error',

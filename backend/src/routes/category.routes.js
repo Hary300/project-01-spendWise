@@ -169,14 +169,14 @@ router.patch(
         });
       }
 
-      const updatedCategory = result.rows[0];
+      const editedCategory = result.rows[0];
 
       return res.status(200).json({
-        message: 'Category updated successfully',
-        updatedCategory,
+        message: 'Category edited successfully',
+        editedCategory,
       });
     } catch (error) {
-      console.error('Failed to update category:', error);
+      console.error('Failed to edit category:', error);
 
       return res.status(500).json({
         message: 'Internal server error',

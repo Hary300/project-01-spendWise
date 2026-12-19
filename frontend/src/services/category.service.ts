@@ -1,5 +1,5 @@
 import api from '../api/axiosInstance';
-import type { CreateCategoryResponse } from '../types/budget';
+import type { CreateCategoryResponse } from '../types/category';
 
 export interface CreateCategoryParams {
   monthlyBudgetId: number;

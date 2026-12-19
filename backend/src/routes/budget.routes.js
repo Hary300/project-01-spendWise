@@ -310,7 +310,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
     const totalBudget = Number(budgetOwnershipCheck.rows[0].total_budget);
 
     const allocationsResult = await pool.query(
-      'SELECT allocation_type, amount, total_spent, category_id, c.name AS category_name FROM budget_allocations LEFT JOIN categories AS c ON budget_allocations.category_id = c.id WHERE budget_allocations.monthly_budget_id = $1',
+      'SELECT allocation_type, amount, total_spent, category_id, c.name AS category_name FROM budget_allocations LEFT JOIN categories AS c ON budget_allocations.category_id = c.id WHERE budget_allocations.monthly_budget_id = $1 ORDER BY c.id ASC',
       [monthlyBudgetId]
     );
 
@@ -413,13 +413,13 @@ router.patch('/:budgetId', authenticateToken, async (req, res) => {
       [totalBudget, budgetId, req.user.userId]
     );
 
-    const updatedBudget = result.rows[0];
+    const editedBudget = result.rows[0];
     return res.status(200).json({
-      message: 'Monthly budget updated successfully',
-      updatedBudget,
+      message: 'Monthly budget edited successfully',
+      editedBudget,
     });
   } catch (error) {
-    console.error('Failed to update budget:', error);
+    console.error('Failed to edit budget:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
