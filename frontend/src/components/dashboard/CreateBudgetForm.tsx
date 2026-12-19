@@ -27,7 +27,8 @@ const CreateBudgetForm = ({
           id='total-budget'
           name='total-budget'
           type='number'
-          min='0'
+          min={0}
+          required
           placeholder='Enter total budget'
           value={totalBudget}
           onChange={(e) => onTotalBudgetChange(e.target.value)}

@@ -76,7 +76,7 @@ const CopyBudgetForm = ({
               <p>Please select a month to preview</p>
             ) : (
               <div>
-                <h2>-- Budget Preview --</h2>
+                <h2>Budget Preview</h2>
                 {isSourceSummaryLoading ? (
                   <p>Loading preview...</p>
                 ) : sourceSummaryError ? (
@@ -93,7 +93,7 @@ const CopyBudgetForm = ({
                       ) : (
                         <ul>
                           {sourceSummary?.categorySummaries.map((category) => (
-                            <li key={category.categoryName}>
+                            <li key={category.id}>
                               <p>
                                 {category.categoryName}: {category.amount}
                               </p>

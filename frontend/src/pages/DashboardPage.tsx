@@ -138,7 +138,6 @@ const DashboardPage = () => {
   const handleClickLogout = () => {
     logout();
     navigate('/login');
-    console.log('logged out');
   };
 
   const handlePreviousMonth = () => {
@@ -162,7 +161,7 @@ const DashboardPage = () => {
     const amount = Number(totalBudget);
 
     if (totalBudget.trim() === '') {
-      setErrorMessage('Please enter your total budget');
+      setErrorMessage('Please enter a total budget');
       return;
     }
     if (!Number.isFinite(amount)) {
@@ -258,6 +257,12 @@ const DashboardPage = () => {
     }
   };
 
+  const handleCancelEditBudget = () => {
+    setShowEditBudget(false);
+    setTotalBudget('');
+    setErrorMessage('');
+  };
+
   const handleShowCreateCategory = () => {
     setShowCreateCategory(true);
   };
@@ -288,6 +293,13 @@ const DashboardPage = () => {
         );
       }
     }
+  };
+
+  const handleCancelCreateCategory = () => {
+    setShowCreateCategory(false);
+    setEditCategoryName('');
+    setCategoryToEdit(null);
+    setErrorMessage('');
   };
 
   const handleShowEditCategory = (category: CategorySummary) => {
@@ -510,7 +522,7 @@ const DashboardPage = () => {
       ) : isAxiosError(dashboardSummaryError) &&
         dashboardSummaryError.response?.status === 404 ? (
         <>
-          <p>No Budget Set.</p>
+          <p>No budget Set.</p>
           <button
             onClick={() => setShowCreateBudget(true)}
             className='bg-indigo-300'
@@ -566,7 +578,7 @@ const DashboardPage = () => {
                 onSubmit={handleEditBudget}
                 totalBudget={totalBudget}
                 onTotalBudgetChange={setTotalBudget}
-                onCancel={handleCancelEditCategory}
+                onCancel={handleCancelEditBudget}
                 isEditPending={isEditPending}
               />
             )}
@@ -574,7 +586,7 @@ const DashboardPage = () => {
               <CreateCategoryForm
                 categoryName={categoryName}
                 onCategoryNameChange={setCategoryName}
-                onCancel={() => setShowCreateCategory(false)}
+                onCancel={handleCancelCreateCategory}
                 onSubmit={handleCreateCategory}
                 isPending={isCreateCategoryPending}
                 errorMessage={errorMessage}
@@ -585,7 +597,7 @@ const DashboardPage = () => {
                 onSubmit={handleEditCategory}
                 currentName={editCategoryName}
                 onEditCategoryNameChange={setEditCategoryName}
-                onCancel={() => setShowEditCategory(false)}
+                onCancel={handleCancelEditCategory}
                 isPending={isEditCategoryPending}
                 errorMessage={errorMessage}
               />

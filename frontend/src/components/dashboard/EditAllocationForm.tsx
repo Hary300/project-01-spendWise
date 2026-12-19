@@ -27,6 +27,8 @@ const EditAllocationForm = ({
         type='number'
         name='amount'
         id='amount'
+        min={0}
+        required
         value={currentAmount}
         onChange={(e) => onEditAllocationChange(e.target.value)}
       />

@@ -24,6 +24,7 @@ const CreateCategoryForm = ({
         type='text'
         id='name'
         name='name'
+        required
         value={categoryName}
         onChange={(e) => onCategoryNameChange(e.target.value)}
       />

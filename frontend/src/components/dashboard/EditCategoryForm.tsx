@@ -24,6 +24,7 @@ const EditCategoryForm = ({
         type='text'
         name='name'
         id='name'
+        required
         value={currentName}
         onChange={(e) => onEditCategoryNameChange(e.target.value)}
       />

@@ -21,7 +21,7 @@ const EditSpentForm = ({
 }: EditSpentFormProps) => {
   return (
     <form onSubmit={onSubmit}>
-      <p>{categoryName}</p>
+      <h2>{categoryName}</h2>
       <label htmlFor='total-spent'>Total Spent</label>
       <input
         type='number'
@@ -29,6 +29,7 @@ const EditSpentForm = ({
         id='total-spent'
         value={currentTotalSpent}
         min={0}
+        required
         onChange={(e) => onEditSpentChange(e.target.value)}
       />
       {errorMessage && <p className='text-red-500'>{errorMessage}</p>}

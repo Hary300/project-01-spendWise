@@ -24,7 +24,7 @@ const CategoryList = ({
       ) : (
         <ul className='flex flex-col gap-4'>
           {categories.map((category) => (
-            <li key={category.categoryName} className='border rounded-md p-4'>
+            <li key={category.id} className='border rounded-md p-4'>
               <div>
                 <p>
                   Category name: <span>{category.categoryName}</span>

@@ -22,13 +22,16 @@ const EditBudgetForm = ({
         type='number'
         name='total-budget'
         id='total-budget'
+        min={0}
         value={totalBudget}
         onChange={(e) => onTotalBudgetChange(e.target.value)}
       />
       <button type='button' onClick={onCancel}>
         Cancel
       </button>
-      <button type='submit'>{isEditPending ? 'Saving...' : 'Save'}</button>
+      <button type='submit' disabled={isEditPending}>
+        {isEditPending ? 'Saving...' : 'Save'}
+      </button>
     </form>
   );
 };
