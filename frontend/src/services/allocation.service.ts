@@ -1,12 +1,12 @@
 import api from '../api/axiosInstance';
 import type { EditAllocationResponse } from '../types/allocation';
 
-interface EditAllocationParams {
+export interface EditAllocationParams {
   monthlyBudgetId: number;
   allocationId: number;
 }
 
-interface EditAllocationBody {
+export interface EditAllocationBody {
   amount: number;
 }
 
