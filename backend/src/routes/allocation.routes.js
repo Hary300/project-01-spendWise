@@ -221,7 +221,7 @@ router.patch(
       }
 
       const result = await pool.query(
-        'UPDATE budget_allocations SET amount = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, monthly_budget_id, category_id, allocation_type, amount',
+        'UPDATE budget_allocations SET amount = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND monthly_budget_id = $3 RETURNING id, monthly_budget_id, category_id, allocation_type, amount, (SELECT name FROM categories WHERE id = budget_allocations.category_id) AS category_name',
         [amount, allocationId, monthlyBudgetId]
       );
 
