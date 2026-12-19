@@ -310,7 +310,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
     const totalBudget = Number(budgetOwnershipCheck.rows[0].total_budget);
 
     const allocationsResult = await pool.query(
-      'SELECT allocation_type, amount, total_spent, category_id, c.name AS category_name, c.id AS category_id FROM budget_allocations LEFT JOIN categories AS c ON budget_allocations.category_id = c.id WHERE budget_allocations.monthly_budget_id = $1 ORDER BY c.id ASC',
+      'SELECT allocation_type, amount, total_spent, category_id, c.name AS category_name, budget_allocations.id AS allocation_id FROM budget_allocations LEFT JOIN categories AS c ON budget_allocations.category_id = c.id WHERE budget_allocations.monthly_budget_id = $1 ORDER BY c.id ASC',
       [monthlyBudgetId]
     );
 
@@ -351,6 +351,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
       const remaining = amount - categorySpent;
       return {
         id: category.category_id,
+        allocationId: category.allocation_id,
         categoryName: category.category_name,
         amount,
         categorySpent,
