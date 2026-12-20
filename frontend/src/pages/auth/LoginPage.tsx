@@ -34,7 +34,6 @@ const LoginPage = () => {
       if (isAxiosError<{ message: string }>(error)) {
         setErrorMessage(error.response?.data.message ?? 'Failed to Log in');
       }
-      console.log(error);
     }
   };
   return (

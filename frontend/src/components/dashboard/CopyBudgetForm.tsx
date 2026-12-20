@@ -38,7 +38,8 @@ const CopyBudgetForm = ({
       >
         {availableBudgets.length === 0 ? (
           <p>
-            No existing budgets available to copy. Please create a budget first
+            No existing budgets are available to copy. Please create a budget
+            first
           </p>
         ) : (
           <>

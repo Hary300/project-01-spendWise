@@ -24,6 +24,7 @@ const EditBudgetForm = ({
         id='total-budget'
         min={0}
         value={totalBudget}
+        required
         onChange={(e) => onTotalBudgetChange(e.target.value)}
       />
       <button type='button' onClick={onCancel}>

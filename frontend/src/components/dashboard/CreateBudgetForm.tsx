@@ -36,7 +36,7 @@ const CreateBudgetForm = ({
         <button type='button' onClick={onCancel} className='bg-gray-300'>
           Cancel
         </button>
-        <button type='submit' className='bg-green-400'>
+        <button type='submit' disabled={isPending} className='bg-green-400'>
           {isPending ? 'Creating...' : 'Create'}
         </button>
       </form>

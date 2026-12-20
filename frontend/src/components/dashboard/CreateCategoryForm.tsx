@@ -32,7 +32,9 @@ const CreateCategoryForm = ({
       <button type='button' onClick={onCancel}>
         Cancel
       </button>
-      <button type='submit'>{isPending ? 'Saving...' : 'Save'}</button>
+      <button type='submit' disabled={isPending}>
+        {isPending ? 'Saving...' : 'Save'}
+      </button>
     </form>
   );
 };

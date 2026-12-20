@@ -192,6 +192,12 @@ const DashboardPage = () => {
     }
   };
 
+  const handleCancelCreateBudget = () => {
+    setShowCreateBudget(false);
+    setTotalBudget('');
+    setErrorMessage('');
+  };
+
   const handleCopyBudget = async (budgetId: number, yearMonth: string) => {
     try {
       await copyBudgetMutation({
@@ -211,6 +217,12 @@ const DashboardPage = () => {
     }
   };
 
+  const handleCancelCopyBudget = () => {
+    setShowCopyBudget(false);
+    setSourceMonth('');
+    setErrorMessage('');
+  };
+
   const handleShowEditBudget = () => {
     if (!currentBudget) return;
     setShowEditBudget(true);
@@ -224,7 +236,7 @@ const DashboardPage = () => {
     if (!currentBudget) return;
     const amount = Number(totalBudget);
     if (totalBudget.trim() === '') {
-      setErrorMessage('Please enter your total budget');
+      setErrorMessage('Please enter a total budget');
       return;
     }
     if (!Number.isFinite(amount)) {
@@ -297,8 +309,7 @@ const DashboardPage = () => {
 
   const handleCancelCreateCategory = () => {
     setShowCreateCategory(false);
-    setEditCategoryName('');
-    setCategoryToEdit(null);
+    setCategoryName('');
     setErrorMessage('');
   };
 
@@ -522,7 +533,7 @@ const DashboardPage = () => {
       ) : isAxiosError(dashboardSummaryError) &&
         dashboardSummaryError.response?.status === 404 ? (
         <>
-          <p>No budget Set.</p>
+          <p>No budget set.</p>
           <button
             onClick={() => setShowCreateBudget(true)}
             className='bg-indigo-300'
@@ -542,7 +553,7 @@ const DashboardPage = () => {
               totalBudget={totalBudget}
               onTotalBudgetChange={setTotalBudget}
               isPending={isCreatePending}
-              onCancel={() => setShowCreateBudget(false)}
+              onCancel={handleCancelCreateBudget}
             />
           )}
           {showCopyBudget && (
@@ -553,7 +564,7 @@ const DashboardPage = () => {
               yearMonth={yearMonth}
               onSourceMonthChange={setSourceMonth}
               availableBudgets={availableBudgets}
-              onCancel={() => setShowCopyBudget(false)}
+              onCancel={handleCancelCopyBudget}
               isCopyPending={isCopyPending}
             />
           )}

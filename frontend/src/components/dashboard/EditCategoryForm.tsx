@@ -32,7 +32,7 @@ const EditCategoryForm = ({
       <button type='button' onClick={onCancel} className='bg-red-400'>
         Cancel
       </button>
-      <button type='submit' className='bg-green-300'>
+      <button type='submit' className='bg-green-300' disabled={isPending}>
         {isPending ? 'Saving...' : 'Save'}
       </button>
     </form>
