@@ -88,7 +88,7 @@ const CopyBudgetForm = ({
                       Total budget: <span>{sourceSummary?.totalBudget}</span>
                     </p>
                     <div>
-                      <p>Category Allocations</p>
+                      <h3>Category allocations</h3>
                       {sourceSummary?.categorySummaries.length === 0 ? (
                         <p>No categories allocated yet.</p>
                       ) : (
