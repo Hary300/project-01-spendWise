@@ -32,7 +32,7 @@ const LoginPage = () => {
       navigate('/dashboard');
     } catch (error) {
       if (isAxiosError<{ message: string }>(error)) {
-        setErrorMessage(error.response?.data.message ?? 'Failed to Log in');
+        setErrorMessage(error.response?.data.message ?? 'Failed to log in');
       }
     }
   };

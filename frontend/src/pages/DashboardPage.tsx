@@ -161,7 +161,7 @@ const DashboardPage = () => {
     const amount = Number(totalBudget);
 
     if (totalBudget.trim() === '') {
-      setErrorMessage('Please enter a total budget');
+      setErrorMessage('Please enter a total budget.');
       return;
     }
     if (!Number.isFinite(amount)) {
@@ -224,6 +224,7 @@ const DashboardPage = () => {
   };
 
   const handleShowEditBudget = () => {
+    setErrorMessage('');
     if (!currentBudget) return;
     setShowEditBudget(true);
     setTotalBudget(currentBudget.total_budget);
@@ -236,7 +237,7 @@ const DashboardPage = () => {
     if (!currentBudget) return;
     const amount = Number(totalBudget);
     if (totalBudget.trim() === '') {
-      setErrorMessage('Please enter a total budget');
+      setErrorMessage('Please enter a total budget.');
       return;
     }
     if (!Number.isFinite(amount)) {
@@ -276,6 +277,7 @@ const DashboardPage = () => {
   };
 
   const handleShowCreateCategory = () => {
+    setErrorMessage('');
     setShowCreateCategory(true);
   };
 
@@ -285,7 +287,7 @@ const DashboardPage = () => {
     event.preventDefault();
     if (!currentBudget) return;
     if (categoryName.trim() === '') {
-      setErrorMessage('Category name is required');
+      setErrorMessage('Category name is required.');
       return;
     }
     setErrorMessage('');
@@ -314,6 +316,7 @@ const DashboardPage = () => {
   };
 
   const handleShowEditCategory = (category: CategorySummary) => {
+    setErrorMessage('');
     setCategoryToEdit(category);
     setEditCategoryName(category.categoryName);
     setShowEditCategory(true);
@@ -326,7 +329,7 @@ const DashboardPage = () => {
     if (!currentBudget) return;
     if (!categoryToEdit) return;
     if (editCategoryName.trim() === '') {
-      setErrorMessage('Category name is required');
+      setErrorMessage('Category name is required.');
       return;
     }
     setErrorMessage('');
@@ -359,9 +362,9 @@ const DashboardPage = () => {
   };
 
   const handleShowDeleteCategory = (category: CategorySummary) => {
+    setErrorMessage('');
     setCategoryToDelete(category);
     setShowDeleteConfirmation(true);
-    setErrorMessage('');
   };
 
   const handleDeleteCategory = async () => {
@@ -392,6 +395,7 @@ const DashboardPage = () => {
   };
 
   const handleShowEditAllocation = (category: CategorySummary) => {
+    setErrorMessage('');
     setAllocationToEdit({
       allocationId: category.allocationId,
       allocationName: category.categoryName,
@@ -408,14 +412,14 @@ const DashboardPage = () => {
     event.preventDefault();
     if (!currentBudget || !allocationToEdit) return;
     if (allocationAmount.trim() === '') {
-      setErrorMessage('Amount is required');
+      setErrorMessage('Amount is required.');
       return;
     }
 
     const amount = Number(allocationAmount);
 
     if (!Number.isFinite(amount)) {
-      setErrorMessage('Please enter a valid budget amount.');
+      setErrorMessage('Please enter a valid allocation amount.');
       return;
     }
 
@@ -449,10 +453,12 @@ const DashboardPage = () => {
   const handleCancelEditAllocation = () => {
     setShowEditAllocation(false);
     setAllocationToEdit(null);
+    setAllocationAmount('');
     setErrorMessage('');
   };
 
   const handleShowEditSavingsAllocation = () => {
+    setErrorMessage('');
     if (!dashboardSummary) return;
     setAllocationToEdit({
       allocationId: dashboardSummary.savingsAllocationId,
@@ -464,6 +470,7 @@ const DashboardPage = () => {
   };
 
   const handleShowEditSpent = (category: CategorySummary) => {
+    setErrorMessage('');
     setSpentAllocationToEdit(category);
     setTotalSpentInput(String(category.categorySpent));
     setShowEditSpent(true);
@@ -476,7 +483,7 @@ const DashboardPage = () => {
     if (!currentBudget) return;
     if (!spentAllocationToEdit) return;
     if (totalSpentInput.trim() === '') {
-      setErrorMessage('Total spent is required');
+      setErrorMessage('Total spent is required.');
       return;
     }
 
@@ -517,6 +524,7 @@ const DashboardPage = () => {
   const handleCancelEditSpent = () => {
     setShowEditSpent(false);
     setSpentAllocationToEdit(null);
+    setTotalSpentInput('');
     setErrorMessage('');
   };
 

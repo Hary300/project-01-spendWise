@@ -39,7 +39,7 @@ const CopyBudgetForm = ({
         {availableBudgets.length === 0 ? (
           <p>
             No existing budgets are available to copy. Please create a budget
-            first
+            first.
           </p>
         ) : (
           <>
@@ -49,7 +49,7 @@ const CopyBudgetForm = ({
               value={sourceMonth}
               onChange={(e) => onSourceMonthChange(e.target.value)}
             >
-              <option value=''>--Select a month to copy--</option>
+              <option value=''>Select a month to copy</option>
               {availableBudgets.map((budget) => {
                 const [year, month] = budget.month.split('-');
                 const yearMonth = `${year}-${month}`;
@@ -74,7 +74,7 @@ const CopyBudgetForm = ({
             </select>
 
             {!sourceMonth ? (
-              <p>Please select a month to preview</p>
+              <p>Please select a month to preview.</p>
             ) : (
               <div>
                 <h2>Budget Preview</h2>
