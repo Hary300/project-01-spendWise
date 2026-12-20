@@ -18,7 +18,7 @@ const CategoryList = ({
 }: CategoryListProps) => {
   return (
     <>
-      <p className='p-4 rounded-md'>Category</p>
+      <h2 className='p-4 rounded-md'>Categories</h2>
       {categories.length === 0 ? (
         <p>No categories allocated yet.</p>
       ) : (
@@ -33,13 +33,13 @@ const CategoryList = ({
                   onClick={() => onEditCategory(category)}
                   className='bg-amber-600'
                 >
-                  Edit Category Name
+                  Edit category name
                 </button>
                 <button
                   onClick={() => onDeleteCategory(category)}
                   className='bg-green-400'
                 >
-                  Delete Category
+                  Delete category
                 </button>
               </div>
               <div>
@@ -50,7 +50,7 @@ const CategoryList = ({
                   onClick={() => onEditAllocation(category)}
                   className='bg-indigo-500'
                 >
-                  Edit Allocation
+                  Edit allocation
                 </button>
               </div>
               <div>
@@ -61,7 +61,7 @@ const CategoryList = ({
                   onClick={() => onEditSpent(category)}
                   className='bg-pink-400'
                 >
-                  Edit Spent
+                  Edit spent
                 </button>
               </div>
               <p>

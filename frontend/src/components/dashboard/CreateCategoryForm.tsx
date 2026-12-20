@@ -19,10 +19,10 @@ const CreateCategoryForm = ({
 }: CreateCategoryFormProps) => {
   return (
     <form onSubmit={onSubmit}>
-      <label htmlFor='name'>Name: </label>
+      <label htmlFor='create-category-name'>Name: </label>
       <input
         type='text'
-        id='name'
+        id='create-category-name'
         name='name'
         required
         value={categoryName}
