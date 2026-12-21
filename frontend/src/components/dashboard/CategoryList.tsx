@@ -55,7 +55,7 @@ const CategoryList = ({
               </div>
               <div>
                 <p>
-                  Category Spent: <span>{category.categorySpent}</span>
+                  Category spent: <span>{category.categorySpent}</span>
                 </p>
                 <button
                   onClick={() => onEditSpent(category)}

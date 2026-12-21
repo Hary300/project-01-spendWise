@@ -19,7 +19,7 @@ const EditCategoryForm = ({
 }: EditCategoryFormProps) => {
   return (
     <form onSubmit={onSubmit}>
-      <label htmlFor='edit-category-name'>Name:</label>
+      <label htmlFor='edit-category-name'>Category Name:</label>
       <input
         type='text'
         id='edit-category-name'

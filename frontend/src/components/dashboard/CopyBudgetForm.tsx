@@ -85,7 +85,7 @@ const CopyBudgetForm = ({
                 ) : (
                   <>
                     <p>
-                      Total budget: <span>{sourceSummary?.totalBudget}</span>
+                      Total Budget: <span>{sourceSummary?.totalBudget}</span>
                     </p>
                     <div>
                       <h3>Category allocations</h3>
@@ -104,7 +104,7 @@ const CopyBudgetForm = ({
                       )}
                     </div>
                     <p>
-                      Planned savings:{' '}
+                      Planned Savings:{' '}
                       <span>{sourceSummary?.plannedSavings}</span>
                     </p>
                   </>

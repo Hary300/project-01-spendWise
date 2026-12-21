@@ -43,7 +43,7 @@ const BudgetSummary = ({
           Planned Savings: <span>{dashboardSummary.plannedSavings}</span>
         </p>
         <button className='bg-gray-500' onClick={onEditSavingsAllocation}>
-          Edit savings
+          Edit Savings
         </button>
       </div>
       <p>

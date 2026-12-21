@@ -119,9 +119,11 @@ const DashboardPage = () => {
     (budget) => budget.month === `${yearMonth}-01`
   );
 
-  const base = new Date(yearMonth);
+  const [baseYear, baseMonth] = yearMonth.split('-').map(Number);
+  const base = new Date(Date.UTC(baseYear, baseMonth - 1, 1));
 
   const formattedMonth = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
     year: 'numeric',
     month: 'long',
   }).format(base);
