@@ -20,10 +20,10 @@ const DeleteCategoryConfirmation = ({
         spending data will also be permanently deleted.
       </p>
       {errorMessage && <p>{errorMessage}</p>}
-      <button onClick={onConfirm} disabled={isPending} className='bg-blue-400'>
+      <button onClick={onConfirm} disabled={isPending} className='bg-red-500'>
         {isPending ? 'Deleting...' : 'Yes, delete'}
       </button>
-      <button onClick={onCancel} className='bg-yellow-500'>
+      <button onClick={onCancel} className='bg-gray-200'>
         No
       </button>
     </div>

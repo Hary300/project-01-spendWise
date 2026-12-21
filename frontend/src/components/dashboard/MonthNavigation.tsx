@@ -13,10 +13,10 @@ const MonthNavigation = ({
     <>
       <h2>Month</h2>
       <p>{formattedMonth}</p>
-      <button onClick={onPrevious} className='bg-yellow-400'>
+      <button onClick={onPrevious} className='bg-gray-200'>
         Previous Month
       </button>
-      <button onClick={onNext} className='bg-blue-400'>
+      <button onClick={onNext} className='bg-gray-200'>
         Next Month
       </button>
     </>

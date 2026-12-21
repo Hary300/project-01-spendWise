@@ -31,13 +31,13 @@ const CategoryList = ({
                 </p>
                 <button
                   onClick={() => onEditCategory(category)}
-                  className='bg-amber-600'
+                  className='bg-blue-500'
                 >
                   Edit category name
                 </button>
                 <button
                   onClick={() => onDeleteCategory(category)}
-                  className='bg-green-400'
+                  className='bg-red-500'
                 >
                   Delete category
                 </button>
@@ -48,7 +48,7 @@ const CategoryList = ({
                 </p>
                 <button
                   onClick={() => onEditAllocation(category)}
-                  className='bg-indigo-500'
+                  className='bg-blue-500'
                 >
                   Edit allocation
                 </button>
@@ -59,7 +59,7 @@ const CategoryList = ({
                 </p>
                 <button
                   onClick={() => onEditSpent(category)}
-                  className='bg-pink-400'
+                  className='bg-blue-500'
                 >
                   Edit spent
                 </button>
@@ -71,7 +71,7 @@ const CategoryList = ({
           ))}
         </ul>
       )}
-      <button onClick={onAddCategory} className='bg-green-300'>
+      <button onClick={onAddCategory} className='bg-blue-500'>
         Add category
       </button>
     </>

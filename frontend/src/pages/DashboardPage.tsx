@@ -546,13 +546,13 @@ const DashboardPage = () => {
           <p>No budget set.</p>
           <button
             onClick={() => setShowCreateBudget(true)}
-            className='bg-indigo-300'
+            className='bg-blue-500'
           >
             Create Budget
           </button>
           <button
             onClick={() => setShowCopyBudget(true)}
-            className='bg-lime-400'
+            className='bg-blue-500'
           >
             Copy Existing Budget
           </button>
@@ -670,7 +670,7 @@ const DashboardPage = () => {
         )
       )}
 
-      <button onClick={handleClickLogout} className='bg-red-400'>
+      <button onClick={handleClickLogout} className='bg-red-500'>
         Logout
       </button>
     </>

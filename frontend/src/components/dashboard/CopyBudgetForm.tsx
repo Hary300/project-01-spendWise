@@ -114,13 +114,13 @@ const CopyBudgetForm = ({
           </>
         )}
 
-        <button type='button' onClick={onCancel}>
+        <button type='button' onClick={onCancel} className='bg-gray-200'>
           Cancel
         </button>
         {availableBudgets.length !== 0 && (
           <button
             type='submit'
-            className='bg-pink-300'
+            className='bg-blue-500'
             disabled={!sourceBudget || isCopyPending}
           >
             {isCopyPending ? 'Copying...' : 'Copy'}

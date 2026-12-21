@@ -29,10 +29,10 @@ const CreateCategoryForm = ({
         onChange={(e) => onCategoryNameChange(e.target.value)}
       />
       {errorMessage && <p className='text-red-500'>{errorMessage}</p>}
-      <button type='button' onClick={onCancel}>
+      <button type='button' onClick={onCancel} className='bg-gray-200'>
         Cancel
       </button>
-      <button type='submit' disabled={isPending}>
+      <button type='submit' disabled={isPending} className='bg-blue-500'>
         {isPending ? 'Saving...' : 'Save'}
       </button>
     </form>

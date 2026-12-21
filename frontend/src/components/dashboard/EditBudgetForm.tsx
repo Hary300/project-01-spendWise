@@ -27,10 +27,10 @@ const EditBudgetForm = ({
         required
         onChange={(e) => onTotalBudgetChange(e.target.value)}
       />
-      <button type='button' onClick={onCancel}>
+      <button type='button' onClick={onCancel} className='bg-gray-200'>
         Cancel
       </button>
-      <button type='submit' disabled={isEditPending}>
+      <button type='submit' disabled={isEditPending} className='bg-blue-500'>
         {isEditPending ? 'Saving...' : 'Save'}
       </button>
     </form>

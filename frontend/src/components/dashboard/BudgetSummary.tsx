@@ -28,7 +28,7 @@ const BudgetSummary = ({
         <p>
           Total Budget: <span>{dashboardSummary.totalBudget}</span>
         </p>
-        <button onClick={onEditTotalBudget} className='bg-red-300'>
+        <button onClick={onEditTotalBudget} className='bg-blue-500'>
           Edit
         </button>
       </div>
@@ -42,7 +42,7 @@ const BudgetSummary = ({
         <p>
           Planned Savings: <span>{dashboardSummary.plannedSavings}</span>
         </p>
-        <button className='bg-gray-500' onClick={onEditSavingsAllocation}>
+        <button className='bg-blue-500' onClick={onEditSavingsAllocation}>
           Edit Savings
         </button>
       </div>
