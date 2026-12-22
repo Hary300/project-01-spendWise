@@ -30,6 +30,7 @@ import type {
 import EditAllocationForm from '../components/dashboard/EditAllocationForm';
 import { useEditSpentAllocation } from '../hooks/allocation/useEditSpentAllocation';
 import EditSpentForm from '../components/dashboard/EditSpentForm';
+import { useTheme } from '../context/theme/useTheme';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -74,6 +75,8 @@ const DashboardPage = () => {
     useState<AllocationToEdit | null>(null);
   const [spentAllocationToEdit, setSpentAllocationToEdit] =
     useState<CategorySummary | null>(null);
+
+  const { theme, toggleTheme } = useTheme();
 
   // 3. React Query
   const queryClient = useQueryClient();
@@ -531,8 +534,11 @@ const DashboardPage = () => {
   };
 
   return (
-    <>
+    <div className='bg-background text-text-primary'>
       <h1>Dashboard</h1>
+      <button onClick={toggleTheme}>
+        Switch to {theme === 'light' ? 'dark' : 'light'} Mode
+      </button>
       <MonthNavigation
         formattedMonth={formattedMonth}
         onNext={handleNextMonth}
@@ -673,7 +679,7 @@ const DashboardPage = () => {
       <button onClick={handleClickLogout} className='bg-red-500'>
         Logout
       </button>
-    </>
+    </div>
   );
 };
 
