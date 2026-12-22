@@ -1,1 +1,44 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f8f7fb;
+  --surface: #ffffff;
+
+  --primary: #8746eb;
+  --primary-soft: #f3edfc;
+
+  --text-primary: #353044;
+  --text-muted: #81788d;
+
+  --border: #eae6f0;
+  --success: #6aab83;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+
+  --color-border: var(--border);
+  --color-success: var(--success);
+}
+
+.dark {
+  --background: #211c2b;
+  --surface: #30283d;
+
+  --primary: #b99ae9;
+  --primary-soft: #493b5c;
+
+  --text-primary: #f5f0fc;
+  --text-muted: #c6bbd4;
+
+  --border: #443950;
+  --success: #83c69a;
+}

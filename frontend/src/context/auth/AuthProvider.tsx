@@ -1,11 +1,11 @@
 import { useEffect, type ReactNode } from 'react';
-import { AuthContext } from './AuthContext';
 import { useLogin } from '../../hooks/auth/useLogin';
 import { useRegister } from '../../hooks/auth/useRegister';
 import { getTokenExpiration, removeToken } from '../../services/token.service';
 import { useCurrentUser } from '../../hooks/auth/useCurrentUser';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import { AuthContext } from './AuthContext';
 
 interface AuthProviderProps {
   children: ReactNode;
