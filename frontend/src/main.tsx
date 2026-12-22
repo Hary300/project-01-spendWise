@@ -5,15 +5,18 @@ import App from './App.tsx';
 import { BrowserRouter } from 'react-router';
 import QueryProvider from './providers/QueryProvider.tsx';
 import AuthProvider from './context/auth/AuthProvider.tsx';
+import ThemeProvider from './context/theme/ThemeProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryProvider>
+    <ThemeProvider>
+      <QueryProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryProvider>
+    </ThemeProvider>
   </StrictMode>
 );
