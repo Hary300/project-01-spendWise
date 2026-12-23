@@ -3,35 +3,23 @@ import { useAuth } from '../context/auth/useAuth';
 import { useSummary } from '../hooks/budget/useSummary';
 import { isAxiosError } from 'axios';
 import { useState, type SubmitEventHandler } from 'react';
-import { useCreateBudget } from '../hooks/budget/useCreateBudget';
-import { useQueryClient } from '@tanstack/react-query';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
-import { useCopyBudget } from '../hooks/budget/useCopyBudget';
 import MonthNavigation from '../components/dashboard/MonthNavigation';
 import CreateBudgetForm from '../components/dashboard/budget/CreateBudgetForm';
-import { useEditBudget } from '../hooks/budget/useEditBudget';
 import EditBudgetForm from '../components/dashboard/budget/EditBudgetForm';
-import { useCreateCategory } from '../hooks/category/useCreateCategory';
 import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
-import { useEditCategory } from '../hooks/category/useEditCategory';
 import type { CategorySummary } from '../types/budget';
 import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
-import { useDeleteCategory } from '../hooks/category/useDeleteCategory';
 import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
-import { useEditAllocation } from '../hooks/allocation/useEditAllocation';
-import type {
-  EditAllocationBody,
-  EditAllocationParams,
-  EditSpentAllocationBody,
-  EditSpentAllocationParams,
-} from '../services/allocation.service';
 import EditAllocationForm from '../components/dashboard/allocation/EditAllocationForm';
-import { useEditSpentAllocation } from '../hooks/allocation/useEditSpentAllocation';
 import EditSpentForm from '../components/dashboard/allocation/EditSpentForm';
 import { useTheme } from '../context/theme/useTheme';
 import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
 import BudgetSummary from '../components/dashboard/budget/BudgetSummary';
 import { useDashboardMonth } from '../hooks/dashboard/useDashboardMonth';
+import { useBudgetActions } from '../hooks/dashboard/useBudgetActions';
+import { useCategoryActions } from '../hooks/dashboard/useCategoryActions';
+import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -78,39 +66,12 @@ const DashboardPage = () => {
   const { theme, toggleTheme } = useTheme();
 
   // 3. React Query
-  const queryClient = useQueryClient();
-  const { mutateAsync: createBudgetMutation, isPending: isCreatePending } =
-    useCreateBudget();
-  const { mutateAsync: copyBudgetMutation, isPending: isCopyPending } =
-    useCopyBudget();
   const { data: allBudgetsResponse } = useAllBudgets();
   const {
     data: dashboardSummary,
     isLoading: isDashboardSummaryLoading,
     error: dashboardSummaryError,
   } = useSummary({ month: yearMonth });
-  const { mutateAsync: editBudgetMutation, isPending: isEditPending } =
-    useEditBudget();
-  const {
-    mutateAsync: createCategoryMutation,
-    isPending: isCreateCategoryPending,
-  } = useCreateCategory();
-  const {
-    mutateAsync: editCategoryMutation,
-    isPending: isEditCategoryPending,
-  } = useEditCategory();
-  const {
-    mutateAsync: deleteCategoryMutation,
-    isPending: isDeleteCategoryPending,
-  } = useDeleteCategory();
-  const {
-    mutateAsync: editAllocationMutation,
-    isPending: isEditAllocationPending,
-  } = useEditAllocation();
-  const {
-    mutateAsync: editSpentAllocation,
-    isPending: isEditSpentAllocationPending,
-  } = useEditSpentAllocation();
 
   // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
@@ -120,6 +81,28 @@ const DashboardPage = () => {
   const currentBudget = availableBudgets.find(
     (budget) => budget.month === `${yearMonth}-01`
   );
+  const {
+    createBudget,
+    copyBudget,
+    editBudget,
+    isCreatePending,
+    isCopyPending,
+    isEditPending,
+  } = useBudgetActions({ yearMonth, currentBudget, setErrorMessage });
+  const {
+    createCategory,
+    editCategory,
+    deleteCategory,
+    isCreateCategoryPending,
+    isEditCategoryPending,
+    isDeleteCategoryPending,
+  } = useCategoryActions({ yearMonth, currentBudget, setErrorMessage });
+  const {
+    editAllocation,
+    editSpent,
+    isEditAllocationPending,
+    isEditSpentAllocationPending,
+  } = useAllocationActions({ yearMonth, currentBudget, setErrorMessage });
 
   const isOverAllocated = dashboardSummary
     ? dashboardSummary.totalAllocated > dashboardSummary.totalBudget
@@ -139,37 +122,9 @@ const DashboardPage = () => {
     event
   ) => {
     event.preventDefault();
-    const amount = Number(totalBudget);
-
-    if (totalBudget.trim() === '') {
-      setErrorMessage('Please enter a total budget.');
-      return;
-    }
-    if (!Number.isFinite(amount)) {
-      setErrorMessage('Please enter a valid budget amount.');
-      return;
-    }
-
-    if (amount <= 0) {
-      setErrorMessage('Budget must be greater than 0.');
-      return;
-    }
-
-    setErrorMessage('');
-    try {
-      await createBudgetMutation({
-        month: yearMonth,
-        totalBudget: amount,
-      });
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+    if (await createBudget(totalBudget)) {
       setShowCreateBudget(false);
       setTotalBudget('');
-    } catch (error) {
-      if (isAxiosError<{ message: string }>(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to create budget.'
-        );
-      }
     }
   };
 
@@ -180,21 +135,9 @@ const DashboardPage = () => {
   };
 
   const handleCopyBudget = async (budgetId: number, yearMonth: string) => {
-    try {
-      await copyBudgetMutation({
-        params: { budgetId },
-        body: { month: yearMonth },
-      });
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
-      await queryClient.invalidateQueries({ queryKey: ['budgets'] });
+    if (await copyBudget(budgetId, yearMonth)) {
       setShowCopyBudget(false);
       setSourceMonth('');
-    } catch (error) {
-      if (isAxiosError(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to copy budget.'
-        );
-      }
     }
   };
 
@@ -215,39 +158,9 @@ const DashboardPage = () => {
     event
   ) => {
     event.preventDefault();
-    if (!currentBudget) return;
-    const amount = Number(totalBudget);
-    if (totalBudget.trim() === '') {
-      setErrorMessage('Please enter a total budget.');
-      return;
-    }
-    if (!Number.isFinite(amount)) {
-      setErrorMessage('Please enter a valid budget amount.');
-      return;
-    }
-
-    if (amount <= 0) {
-      setErrorMessage('Budget must be greater than 0.');
-      return;
-    }
-
-    setErrorMessage('');
-    try {
-      await editBudgetMutation({
-        params: { budgetId: currentBudget.id },
-        body: { totalBudget: amount },
-      });
-
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
-      await queryClient.invalidateQueries({ queryKey: ['budgets'] });
+    if (await editBudget(totalBudget)) {
       setShowEditBudget(false);
       setTotalBudget('');
-    } catch (error) {
-      if (isAxiosError(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to edit budget.'
-        );
-      }
     }
   };
 
@@ -266,27 +179,9 @@ const DashboardPage = () => {
     event
   ) => {
     event.preventDefault();
-    if (!currentBudget) return;
-    if (categoryName.trim() === '') {
-      setErrorMessage('Category name is required.');
-      return;
-    }
-    setErrorMessage('');
-    try {
-      await createCategoryMutation({
-        params: { monthlyBudgetId: currentBudget.id },
-        body: { name: categoryName },
-      });
-
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+    if (await createCategory(categoryName)) {
       setCategoryName('');
       setShowCreateCategory(false);
-    } catch (error) {
-      if (isAxiosError(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to create category.'
-        );
-      }
     }
   };
 
@@ -307,31 +202,11 @@ const DashboardPage = () => {
     event
   ) => {
     event.preventDefault();
-    if (!currentBudget) return;
     if (!categoryToEdit) return;
-    if (editCategoryName.trim() === '') {
-      setErrorMessage('Category name is required.');
-      return;
-    }
-    setErrorMessage('');
-    try {
-      await editCategoryMutation({
-        params: {
-          monthlyBudgetId: currentBudget.id,
-          categoryId: categoryToEdit.id,
-        },
-        body: { name: editCategoryName },
-      });
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+    if (await editCategory(categoryToEdit.id, editCategoryName)) {
       setEditCategoryName('');
       setShowEditCategory(false);
       setCategoryToEdit(null);
-    } catch (error) {
-      if (isAxiosError<{ message: string }>(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to edit category.'
-        );
-      }
     }
   };
 
@@ -349,23 +224,10 @@ const DashboardPage = () => {
   };
 
   const handleDeleteCategory = async () => {
-    if (!currentBudget) return;
     if (!categoryToDelete) return;
-    setErrorMessage('');
-    try {
-      await deleteCategoryMutation({
-        monthlyBudgetId: currentBudget.id,
-        categoryId: categoryToDelete.id,
-      });
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+    if (await deleteCategory(categoryToDelete.id)) {
       setCategoryToDelete(null);
       setShowDeleteConfirmation(false);
-    } catch (error) {
-      if (isAxiosError<{ message: string }>(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to delete category.'
-        );
-      }
     }
   };
 
@@ -391,43 +253,10 @@ const DashboardPage = () => {
     event
   ) => {
     event.preventDefault();
-    if (!currentBudget || !allocationToEdit) return;
-    if (allocationAmount.trim() === '') {
-      setErrorMessage('Amount is required.');
-      return;
-    }
-
-    const amount = Number(allocationAmount);
-
-    if (!Number.isFinite(amount)) {
-      setErrorMessage('Please enter a valid allocation amount.');
-      return;
-    }
-
-    if (amount < 0) {
-      setErrorMessage('Amount cannot be negative.');
-      return;
-    }
-
-    setErrorMessage('');
-    try {
-      const params: EditAllocationParams = {
-        monthlyBudgetId: currentBudget.id,
-        allocationId: allocationToEdit.allocationId,
-      };
-      const body: EditAllocationBody = {
-        amount,
-      };
-      await editAllocationMutation({ params, body });
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+    if (!allocationToEdit) return;
+    if (await editAllocation(allocationToEdit.allocationId, allocationAmount)) {
       setShowEditAllocation(false);
       setAllocationToEdit(null);
-    } catch (error) {
-      if (isAxiosError<{ message: string }>(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to edit allocation.'
-        );
-      }
     }
   };
 
@@ -461,44 +290,11 @@ const DashboardPage = () => {
     event
   ) => {
     event.preventDefault();
-    if (!currentBudget) return;
     if (!spentAllocationToEdit) return;
-    if (totalSpentInput.trim() === '') {
-      setErrorMessage('Total spent is required.');
-      return;
-    }
-
-    const amount = Number(totalSpentInput.trim());
-    if (!Number.isFinite(amount)) {
-      setErrorMessage('Please enter a valid total spent amount.');
-      return;
-    }
-    if (amount < 0) {
-      setErrorMessage('Amount cannot be negative.');
-      return;
-    }
-
-    setErrorMessage('');
-    try {
-      const params: EditSpentAllocationParams = {
-        monthlyBudgetId: currentBudget.id,
-        allocationId: spentAllocationToEdit.allocationId,
-      };
-
-      const body: EditSpentAllocationBody = {
-        totalSpent: amount,
-      };
-      await editSpentAllocation({ params, body });
-      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+    if (await editSpent(spentAllocationToEdit.allocationId, totalSpentInput)) {
       setSpentAllocationToEdit(null);
       setTotalSpentInput('');
       setShowEditSpent(false);
-    } catch (error) {
-      if (isAxiosError<{ message: string }>(error)) {
-        setErrorMessage(
-          error.response?.data.message ?? 'Failed to edit total spent.'
-        );
-      }
     }
   };
 
