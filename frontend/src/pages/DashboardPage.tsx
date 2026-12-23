@@ -1,25 +1,25 @@
-import { useNavigate } from 'react-router';
-import { useAuth } from '../context/auth/useAuth';
-import { useSummary } from '../hooks/budget/useSummary';
 import { isAxiosError } from 'axios';
+import { useNavigate } from 'react-router';
 import { useState, type SubmitEventHandler } from 'react';
-import { useAllBudgets } from '../hooks/budget/useAllBudgets';
-import MonthNavigation from '../components/dashboard/MonthNavigation';
+import BudgetSummary from '../components/dashboard/budget/BudgetSummary';
+import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
 import CreateBudgetForm from '../components/dashboard/budget/CreateBudgetForm';
 import EditBudgetForm from '../components/dashboard/budget/EditBudgetForm';
-import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
-import type { CategorySummary } from '../types/budget';
-import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
-import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
 import EditAllocationForm from '../components/dashboard/allocation/EditAllocationForm';
 import EditSpentForm from '../components/dashboard/allocation/EditSpentForm';
+import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
+import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
+import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
+import MonthNavigation from '../components/dashboard/MonthNavigation';
+import { useAuth } from '../context/auth/useAuth';
 import { useTheme } from '../context/theme/useTheme';
-import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
-import BudgetSummary from '../components/dashboard/budget/BudgetSummary';
-import { useDashboardMonth } from '../hooks/dashboard/useDashboardMonth';
+import { useAllBudgets } from '../hooks/budget/useAllBudgets';
+import { useSummary } from '../hooks/budget/useSummary';
+import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
 import { useBudgetActions } from '../hooks/dashboard/useBudgetActions';
 import { useCategoryActions } from '../hooks/dashboard/useCategoryActions';
-import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
+import { useDashboardMonth } from '../hooks/dashboard/useDashboardMonth';
+import type { CategorySummary } from '../types/budget';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -28,20 +28,19 @@ interface AllocationToEdit {
 }
 
 const DashboardPage = () => {
-  // 1. Navigation  & Auth
   const navigate = useNavigate();
   const { logout } = useAuth();
-
-  // 2. State UI
-
   const { yearMonth, formattedMonth, goToNextMonth, goToPreviousMonth } =
     useDashboardMonth();
+
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [showCopyBudget, setShowCopyBudget] = useState(false);
   const [showEditBudget, setShowEditBudget] = useState(false);
+
   const [showCreateCategory, setShowCreateCategory] = useState(false);
   const [showEditCategory, setShowEditCategory] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+
   const [showEditAllocation, setShowEditAllocation] = useState(false);
   const [showEditSpent, setShowEditSpent] = useState(false);
 
@@ -65,7 +64,6 @@ const DashboardPage = () => {
 
   const { theme, toggleTheme } = useTheme();
 
-  // 3. React Query
   const { data: allBudgetsResponse } = useAllBudgets();
   const {
     data: dashboardSummary,
@@ -73,7 +71,6 @@ const DashboardPage = () => {
     error: dashboardSummaryError,
   } = useSummary({ month: yearMonth });
 
-  // 4. Derived Values
   const availableBudgets = allBudgetsResponse?.allBudgets ?? [];
   const sourceBudget = availableBudgets.find(
     (budget) => budget.month === `${sourceMonth}-01`
@@ -112,7 +109,6 @@ const DashboardPage = () => {
     ? dashboardSummary.totalSpent > dashboardSummary.totalBudget
     : false;
 
-  // 5. Event Handlers
   const handleClickLogout = () => {
     logout();
     navigate('/login');
