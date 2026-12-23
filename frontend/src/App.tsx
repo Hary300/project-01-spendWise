@@ -12,7 +12,7 @@ function App() {
 
       <Routes>
         <Route
-          path='/dashboard'
+          path='/'
           element={
             <ProtectedRoute>
               <DashboardPage />

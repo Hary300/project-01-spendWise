@@ -8,18 +8,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
 import { useCopyBudget } from '../hooks/budget/useCopyBudget';
 import MonthNavigation from '../components/dashboard/MonthNavigation';
-import BudgetSummary from '../components/dashboard/BudgetSummary';
-import CreateBudgetForm from '../components/dashboard/CreateBudgetForm';
-import CopyBudgetForm from '../components/dashboard/CopyBudgetForm';
+import CreateBudgetForm from '../components/dashboard/budget/CreateBudgetForm';
 import { useEditBudget } from '../hooks/budget/useEditBudget';
-import EditBudgetForm from '../components/dashboard/EditBudgetForm';
+import EditBudgetForm from '../components/dashboard/budget/EditBudgetForm';
 import { useCreateCategory } from '../hooks/category/useCreateCategory';
-import CreateCategoryForm from '../components/dashboard/CreateCategoryForm';
+import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
 import { useEditCategory } from '../hooks/category/useEditCategory';
 import type { CategorySummary } from '../types/budget';
-import EditCategoryForm from '../components/dashboard/EditCategoryForm';
+import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
 import { useDeleteCategory } from '../hooks/category/useDeleteCategory';
-import DeleteCategoryConfirmation from '../components/dashboard/DeleteCategoryConfirmation';
+import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
 import { useEditAllocation } from '../hooks/allocation/useEditAllocation';
 import type {
   EditAllocationBody,
@@ -27,10 +25,12 @@ import type {
   EditSpentAllocationBody,
   EditSpentAllocationParams,
 } from '../services/allocation.service';
-import EditAllocationForm from '../components/dashboard/EditAllocationForm';
+import EditAllocationForm from '../components/dashboard/allocation/EditAllocationForm';
 import { useEditSpentAllocation } from '../hooks/allocation/useEditSpentAllocation';
-import EditSpentForm from '../components/dashboard/EditSpentForm';
+import EditSpentForm from '../components/dashboard/allocation/EditSpentForm';
 import { useTheme } from '../context/theme/useTheme';
+import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
+import BudgetSummary from '../components/dashboard/budget/BudgetSummary';
 
 interface AllocationToEdit {
   allocationId: number;

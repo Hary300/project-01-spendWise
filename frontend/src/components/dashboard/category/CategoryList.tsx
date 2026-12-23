@@ -1,4 +1,4 @@
-import type { CategorySummary } from '../../types/budget';
+import type { CategorySummary } from '../../../types/budget';
 
 interface CategoryListProps {
   categories: CategorySummary[];

@@ -1,5 +1,5 @@
-import { useSummary } from '../../hooks/budget/useSummary';
-import type { BudgetItem, NewMonthlyBudget } from '../../types/budget';
+import { useSummary } from '../../../hooks/budget/useSummary';
+import type { BudgetItem, NewMonthlyBudget } from '../../../types/budget';
 
 interface CopyBudgetFormProps {
   sourceMonth: string;

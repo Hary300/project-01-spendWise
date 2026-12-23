@@ -1,5 +1,5 @@
-import type { CategorySummary, DashboardSummary } from '../../types/budget';
-import CategoryList from './CategoryList';
+import type { CategorySummary, DashboardSummary } from '../../../types/budget';
+import CategoryList from '../category/CategoryList';
 
 interface BudgetSummaryProps {
   dashboardSummary: DashboardSummary;
