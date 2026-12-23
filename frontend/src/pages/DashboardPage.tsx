@@ -31,6 +31,7 @@ import EditSpentForm from '../components/dashboard/allocation/EditSpentForm';
 import { useTheme } from '../context/theme/useTheme';
 import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
 import BudgetSummary from '../components/dashboard/budget/BudgetSummary';
+import { useDashboardMonth } from '../hooks/dashboard/useDashboardMonth';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -44,11 +45,9 @@ const DashboardPage = () => {
   const { logout } = useAuth();
 
   // 2. State UI
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = (today.getMonth() + 1).toString().padStart(2, '0');
 
-  const [yearMonth, setYearMonth] = useState(`${year}-${month}`);
+  const { yearMonth, formattedMonth, goToNextMonth, goToPreviousMonth } =
+    useDashboardMonth();
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [showCopyBudget, setShowCopyBudget] = useState(false);
   const [showEditBudget, setShowEditBudget] = useState(false);
@@ -122,15 +121,6 @@ const DashboardPage = () => {
     (budget) => budget.month === `${yearMonth}-01`
   );
 
-  const [baseYear, baseMonth] = yearMonth.split('-').map(Number);
-  const base = new Date(Date.UTC(baseYear, baseMonth - 1, 1));
-
-  const formattedMonth = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'UTC',
-    year: 'numeric',
-    month: 'long',
-  }).format(base);
-
   const isOverAllocated = dashboardSummary
     ? dashboardSummary.totalAllocated > dashboardSummary.totalBudget
     : false;
@@ -143,20 +133,6 @@ const DashboardPage = () => {
   const handleClickLogout = () => {
     logout();
     navigate('/login');
-  };
-
-  const handlePreviousMonth = () => {
-    const base = new Date(yearMonth);
-    const prevMonth = new Date(base.getFullYear(), base.getMonth() - 1);
-    const formattedPrevMonth = `${prevMonth.getFullYear()}-${(prevMonth.getMonth() + 1).toString().padStart(2, '0')}`;
-    setYearMonth(formattedPrevMonth);
-  };
-
-  const handleNextMonth = () => {
-    const base = new Date(yearMonth);
-    const nextMonth = new Date(base.getFullYear(), base.getMonth() + 1);
-    const formattedNextMonth = `${nextMonth.getFullYear()}-${(nextMonth.getMonth() + 1).toString().padStart(2, '0')}`;
-    setYearMonth(formattedNextMonth);
   };
 
   const handleCreateBudget: SubmitEventHandler<HTMLFormElement> = async (
@@ -541,8 +517,8 @@ const DashboardPage = () => {
       </button>
       <MonthNavigation
         formattedMonth={formattedMonth}
-        onNext={handleNextMonth}
-        onPrevious={handlePreviousMonth}
+        onNext={goToNextMonth}
+        onPrevious={goToPreviousMonth}
       />
       {isDashboardSummaryLoading ? (
         <p>Loading...</p>
