@@ -4,18 +4,19 @@ import DashboardPage from './pages/DashboardPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import RegisterPage from './pages/auth/RegisterPage';
 import GuestRoute from './components/auth/GuestRoute';
+import MainLayout from './components/layout/MainLayout';
 
 function App() {
   return (
     <>
-      <span className='text-3xl font-bold text-purple-600'>SpendWise</span>
-
       <Routes>
         <Route
           path='/'
           element={
             <ProtectedRoute>
-              <DashboardPage />
+              <MainLayout>
+                <DashboardPage />
+              </MainLayout>
             </ProtectedRoute>
           }
         />
