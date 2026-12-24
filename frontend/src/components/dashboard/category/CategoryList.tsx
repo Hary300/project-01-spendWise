@@ -1,4 +1,6 @@
+import { Trash2 } from 'lucide-react';
 import type { CategorySummary } from '../../../types/budget';
+import { cn } from '../../../lib/utils';
 
 interface CategoryListProps {
   categories: CategorySummary[];
@@ -18,57 +20,114 @@ const CategoryList = ({
 }: CategoryListProps) => {
   return (
     <>
-      <h2 className='p-4 rounded-md'>Categories</h2>
+      <h2 className='text-lg font-semibold text-text-primary'>Categories</h2>
       {categories.length === 0 ? (
-        <p>No categories allocated yet.</p>
+        <p className='text-sm text-text-muted'>
+          No categories yet. Add a category to get started.
+        </p>
       ) : (
-        <ul className='flex flex-col gap-4'>
-          {categories.map((category) => (
-            <li key={category.id} className='border rounded-md p-4'>
-              <div>
-                <p>
-                  Category name: <span>{category.categoryName}</span>
-                </p>
-                <button
-                  onClick={() => onEditCategory(category)}
-                  className='bg-blue-500'
-                >
-                  Edit category name
-                </button>
-                <button
-                  onClick={() => onDeleteCategory(category)}
-                  className='bg-red-500'
-                >
-                  Delete category
-                </button>
-              </div>
-              <div>
-                <p>
-                  Amount: <span>{category.amount}</span>
-                </p>
-                <button
-                  onClick={() => onEditAllocation(category)}
-                  className='bg-blue-500'
-                >
-                  Edit allocation
-                </button>
-              </div>
-              <div>
-                <p>
-                  Category spent: <span>{category.categorySpent}</span>
-                </p>
-                <button
-                  onClick={() => onEditSpent(category)}
-                  className='bg-blue-500'
-                >
-                  Edit spent
-                </button>
-              </div>
-              <p>
-                Remaining: <span>{category.remaining}</span>
-              </p>
-            </li>
-          ))}
+        <ul className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+          {categories.map((category) => {
+            const progress =
+              category.amount > 0
+                ? (category.categorySpent / category.amount) * 100
+                : 0;
+            const progressColor =
+              progress < 50
+                ? 'bg-green-500'
+                : progress <= 70
+                  ? 'bg-yellow-500'
+                  : 'bg-red-500';
+            return (
+              <li
+                key={category.id}
+                className='flex flex-col gap-4 rounded-xl border border-border bg-surface p-5'
+              >
+                <div className='flex items-center justify-between'>
+                  <h3 className='font-semibold text-text-primary'>
+                    {category.categoryName}
+                  </h3>
+
+                  <button
+                    onClick={() => onDeleteCategory(category)}
+                    className='rounded-md p-2 text-red-500 transition-colors hover:bg-red-50'
+                    aria-label='Delete category'
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+                <div className='flex items-center justify-between'>
+                  <div>
+                    <div className='flex flex-col gap-1'>
+                      <p className='text-xs font-medium text-text-muted'>
+                        Spent
+                      </p>
+                      <p className='text-lg font-semibold text-text-primary'>
+                        {category.categorySpent}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className='text-right'>
+                    <div className='flex flex-col gap-1'>
+                      <p className='text-xs font-medium text-text-muted'>
+                        Allocation
+                      </p>
+                      <p className='text-lg font-semibold text-text-primary'>
+                        {category.amount}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='flex justify-between items-center'>
+                  <p className='text-xs font-medium text-text-muted'>
+                    Budget used
+                  </p>
+                  <p className='text-lg font-semibold text-text-primary'>
+                    {Math.round(progress)}%
+                  </p>
+                </div>
+
+                <div className='h-2.5 w-full overflow-hidden rounded-full bg-border'>
+                  <div
+                    className={cn('h-full w-0 rounded-full', progressColor)}
+                    style={{ width: `${Math.min(progress, 100)}%` }}
+                  ></div>
+                </div>
+
+                <div className='flex justify-between items-center'>
+                  <p className='text-xs font-medium text-text-muted'>
+                    Remaining
+                  </p>
+                  <p className='text-lg font-semibold text-text-primary'>
+                    {category.remaining}
+                  </p>
+                </div>
+
+                <div className='flex justify-end gap-4'>
+                  <button
+                    onClick={() => onEditCategory(category)}
+                    className='text-xs font-medium text-primary transition-colors hover:opacity-70'
+                  >
+                    Edit name
+                  </button>
+                  <button
+                    onClick={() => onEditSpent(category)}
+                    className='text-xs font-medium text-primary transition-colors hover:opacity-70'
+                  >
+                    Edit spent
+                  </button>
+                  <button
+                    onClick={() => onEditAllocation(category)}
+                    className='text-xs font-medium text-primary transition-colors hover:opacity-70'
+                  >
+                    Edit allocation
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
       <button onClick={onAddCategory} className='bg-blue-500'>
