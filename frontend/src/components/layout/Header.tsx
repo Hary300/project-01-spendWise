@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Moon, Sun } from 'lucide-react';
+import { useTheme } from '../../context/theme/useTheme';
 
 interface HeaderProps {
   formattedMonth: string;
@@ -10,9 +11,10 @@ const Header = ({
   goToNextMonth,
   goToPreviousMonth,
 }: HeaderProps) => {
+  const { theme, toggleTheme } = useTheme();
   return (
     <header className='flex h-18 items-center justify-between px-8 bg-surface border-b border-border'>
-      <div className='flex w-50 items-center justify-between'>
+      <div className='flex w-60 shrink-0 items-center justify-between'>
         <div className='w-44'>
           <h2 className='text-lg font-semibold text-text-primary'>
             {formattedMonth}
@@ -35,6 +37,15 @@ const Header = ({
           </button>
         </div>
       </div>
+      <button
+        onClick={toggleTheme}
+        className='rounded-lg p-2 text-text-muted transition-colors hover:bg-primary-soft hover:text-primary'
+        aria-label={
+          theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'
+        }
+      >
+        {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+      </button>
     </header>
   );
 };

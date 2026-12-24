@@ -11,7 +11,6 @@ import CreateCategoryForm from '../components/dashboard/category/CreateCategoryF
 import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
 import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
 import { useAuth } from '../context/auth/useAuth';
-import { useTheme } from '../context/theme/useTheme';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
 import { useSummary } from '../hooks/budget/useSummary';
 import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
@@ -61,8 +60,6 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     useState<AllocationToEdit | null>(null);
   const [spentAllocationToEdit, setSpentAllocationToEdit] =
     useState<CategorySummary | null>(null);
-
-  const { theme, toggleTheme } = useTheme();
 
   const { data: allBudgetsResponse } = useAllBudgets();
   const {
@@ -304,9 +301,6 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   return (
     <div className='bg-background text-text-primary'>
       <h1>Dashboard</h1>
-      <button onClick={toggleTheme}>
-        Switch to {theme === 'light' ? 'dark' : 'light'} Mode
-      </button>
 
       {isDashboardSummaryLoading ? (
         <p>Loading...</p>
