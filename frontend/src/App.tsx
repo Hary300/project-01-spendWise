@@ -5,8 +5,11 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import RegisterPage from './pages/auth/RegisterPage';
 import GuestRoute from './components/auth/GuestRoute';
 import MainLayout from './components/layout/MainLayout';
+import { useDashboardMonth } from './hooks/dashboard/useDashboardMonth';
 
 function App() {
+  const { yearMonth, formattedMonth, goToNextMonth, goToPreviousMonth } =
+    useDashboardMonth();
   return (
     <>
       <Routes>
@@ -14,8 +17,12 @@ function App() {
           path='/'
           element={
             <ProtectedRoute>
-              <MainLayout>
-                <DashboardPage />
+              <MainLayout
+                formattedMonth={formattedMonth}
+                goToNextMonth={goToNextMonth}
+                goToPreviousMonth={goToPreviousMonth}
+              >
+                <DashboardPage yearMonth={yearMonth} />
               </MainLayout>
             </ProtectedRoute>
           }

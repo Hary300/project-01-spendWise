@@ -10,7 +10,6 @@ import EditSpentForm from '../components/dashboard/allocation/EditSpentForm';
 import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
 import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
 import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
-import MonthNavigation from '../components/dashboard/MonthNavigation';
 import { useAuth } from '../context/auth/useAuth';
 import { useTheme } from '../context/theme/useTheme';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
@@ -18,7 +17,6 @@ import { useSummary } from '../hooks/budget/useSummary';
 import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
 import { useBudgetActions } from '../hooks/dashboard/useBudgetActions';
 import { useCategoryActions } from '../hooks/dashboard/useCategoryActions';
-import { useDashboardMonth } from '../hooks/dashboard/useDashboardMonth';
 import type { CategorySummary } from '../types/budget';
 
 interface AllocationToEdit {
@@ -27,11 +25,13 @@ interface AllocationToEdit {
   amount: number;
 }
 
-const DashboardPage = () => {
+interface DashboardPageProps {
+  yearMonth: string;
+}
+
+const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const { yearMonth, formattedMonth, goToNextMonth, goToPreviousMonth } =
-    useDashboardMonth();
 
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [showCopyBudget, setShowCopyBudget] = useState(false);
@@ -307,11 +307,7 @@ const DashboardPage = () => {
       <button onClick={toggleTheme}>
         Switch to {theme === 'light' ? 'dark' : 'light'} Mode
       </button>
-      <MonthNavigation
-        formattedMonth={formattedMonth}
-        onNext={goToNextMonth}
-        onPrevious={goToPreviousMonth}
-      />
+
       {isDashboardSummaryLoading ? (
         <p>Loading...</p>
       ) : isAxiosError(dashboardSummaryError) &&

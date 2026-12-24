@@ -75,7 +75,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
         login,
         register,
         logout,
-        isLoading: isLoading,
+        isLoading,
       }}
     >
       {children}
