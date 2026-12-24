@@ -1,9 +1,15 @@
-import { NavLink } from 'react-router';
+import { NavLink, useNavigate } from 'react-router';
 import { LayoutDashboard, UserRound, Mail, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/auth/useAuth';
 
 const SideBar = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const handleClickLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <aside className='fixed inset-y-0 left-0 flex flex-col gap-8 w-62.5 border-r border-border bg-surface p-6'>
       <div>
@@ -40,7 +46,7 @@ const SideBar = () => {
         </div>
         <button
           className='mt-4 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-text-muted transition-colors hover:bg-primary-soft hover:text-primary'
-          onClick={logout}
+          onClick={handleClickLogout}
         >
           <LogOut size={18} />
           Logout

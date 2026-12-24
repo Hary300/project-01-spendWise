@@ -1,5 +1,4 @@
 import { isAxiosError } from 'axios';
-import { useNavigate } from 'react-router';
 import { useState, type SubmitEventHandler } from 'react';
 import BudgetSummary from '../components/dashboard/budget/BudgetSummary';
 import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
@@ -10,7 +9,6 @@ import EditSpentForm from '../components/dashboard/allocation/EditSpentForm';
 import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
 import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
 import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
-import { useAuth } from '../context/auth/useAuth';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
 import { useSummary } from '../hooks/budget/useSummary';
 import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
@@ -29,9 +27,6 @@ interface DashboardPageProps {
 }
 
 const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
-  const navigate = useNavigate();
-  const { logout } = useAuth();
-
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [showCopyBudget, setShowCopyBudget] = useState(false);
   const [showEditBudget, setShowEditBudget] = useState(false);
@@ -106,10 +101,10 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     ? dashboardSummary.totalSpent > dashboardSummary.totalBudget
     : false;
 
-  const handleClickLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  // const handleClickLogout = () => {
+  //   logout();
+  //   navigate('/login');
+  // };
 
   const handleCreateBudget: SubmitEventHandler<HTMLFormElement> = async (
     event
@@ -299,27 +294,31 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   };
 
   return (
-    <div className='bg-background text-text-primary'>
-      <h1>Dashboard</h1>
-
+    <div className='flex flex-col gap-6'>
       {isDashboardSummaryLoading ? (
         <p>Loading...</p>
       ) : isAxiosError(dashboardSummaryError) &&
         dashboardSummaryError.response?.status === 404 ? (
         <>
-          <p>No budget set.</p>
-          <button
-            onClick={() => setShowCreateBudget(true)}
-            className='bg-blue-500'
-          >
-            Create Budget
-          </button>
-          <button
-            onClick={() => setShowCopyBudget(true)}
-            className='bg-blue-500'
-          >
-            Copy Existing Budget
-          </button>
+          <div className='flex flex-col gap-4 rounded-xl border border-border bg-surface p-6'>
+            <p className='text-text-muted'>
+              No budget has been set for this month.
+            </p>
+            <div className='flex flex-wrap gap-3'>
+              <button
+                onClick={() => setShowCreateBudget(true)}
+                className='rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90'
+              >
+                Create Budget
+              </button>
+              <button
+                onClick={() => setShowCopyBudget(true)}
+                className='rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary-soft'
+              >
+                Copy Existing Budget
+              </button>
+            </div>
+          </div>
           {showCreateBudget && (
             <CreateBudgetForm
               onSubmit={handleCreateBudget}
@@ -344,7 +343,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
           )}
         </>
       ) : dashboardSummaryError ? (
-        <p>Failed to load dashboard.</p>
+        <p className='text-sm text-red-500'>Failed to load dashboard.</p>
       ) : (
         dashboardSummary && (
           <>
@@ -433,10 +432,6 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
           </>
         )
       )}
-
-      <button onClick={handleClickLogout} className='bg-red-500'>
-        Logout
-      </button>
     </div>
   );
 };

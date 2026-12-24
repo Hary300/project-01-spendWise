@@ -1,5 +1,7 @@
+import { Pencil } from 'lucide-react';
 import type { CategorySummary, DashboardSummary } from '../../../types/budget';
 import CategoryList from '../category/CategoryList';
+import { cn } from '../../../lib/utils';
 
 interface BudgetSummaryProps {
   dashboardSummary: DashboardSummary;
@@ -24,36 +26,69 @@ const BudgetSummary = ({
 }: BudgetSummaryProps) => {
   return (
     <>
-      <div>
-        <p>
-          Total Budget: <span>{dashboardSummary.totalBudget}</span>
-        </p>
-        <button onClick={onEditTotalBudget} className='bg-blue-500'>
-          Edit
-        </button>
+      <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+        <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
+          <div className='flex items-center justify-between'>
+            <p className='text-sm font-medium text-text-muted'>Total Budget</p>
+            <button
+              onClick={onEditTotalBudget}
+              className='flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:opacity-70'
+            >
+              <Pencil size={14} />
+              Edit
+            </button>
+          </div>
+          <p className='text-2xl font-semibold text-text-primary'>
+            {dashboardSummary.totalBudget}
+          </p>
+        </div>
+
+        <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
+          <p className='text-sm font-medium text-text-muted'>Total Allocated</p>
+          <p className='text-2xl font-semibold text-text-primary'>
+            {dashboardSummary.totalAllocated}
+          </p>
+        </div>
+
+        <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
+          <p className='text-sm font-medium text-text-muted'>Total Spent</p>
+          <p className='text-2xl font-semibold text-text-primary'>
+            {dashboardSummary.totalSpent}
+          </p>
+        </div>
+
+        <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
+          <div className='flex items-center justify-between'>
+            <p className='text-sm font-medium text-text-muted'>
+              Planned Savings
+            </p>
+            <button
+              onClick={onEditSavingsAllocation}
+              className='flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:opacity-70'
+            >
+              <Pencil size={14} />
+              Edit
+            </button>
+          </div>
+          <p className='text-2xl font-semibold text-text-primary'>
+            {dashboardSummary.plannedSavings}
+          </p>
+        </div>
       </div>
-      <p>
-        Total Allocated: <span>{dashboardSummary.totalAllocated}</span>
-      </p>
-      <p>
-        Total Spent: <span>{dashboardSummary.totalSpent}</span>
-      </p>
-      <div>
-        <p>
-          Planned Savings: <span>{dashboardSummary.plannedSavings}</span>
-        </p>
-        <button className='bg-blue-500' onClick={onEditSavingsAllocation}>
-          Edit Savings
-        </button>
-      </div>
-      <p>
-        Remaining Budget:{' '}
-        <span
-          className={dashboardSummary.remainingBudget < 0 ? 'text-red-500' : ''}
+
+      <div className='flex flex-col gap-3 rounded-xl border border-border bg-surface p-6'>
+        <p className='text-sm font-medium text-text-muted'>Remaining Budget</p>
+        <p
+          className={cn(
+            'text-3xl font-bold',
+            dashboardSummary.remainingBudget < 0
+              ? 'text-red-500'
+              : 'text-text-primary'
+          )}
         >
           {dashboardSummary.remainingBudget}
-        </span>
-      </p>
+        </p>
+      </div>
 
       <CategoryList
         categories={dashboardSummary.categorySummaries}
