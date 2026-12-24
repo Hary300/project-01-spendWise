@@ -42,3 +42,9 @@
   --border: #443950;
   --success: #83c69a;
 }
+
+body {
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--text-primary);
+}
