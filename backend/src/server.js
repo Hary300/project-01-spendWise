@@ -4,6 +4,7 @@ import authRoutes from './routes/auth.routes.js';
 import categoryRoutes from './routes/category.routes.js';
 import budgetRoutes from './routes/budget.routes.js';
 import allocationRoutes from './routes/allocation.routes.js';
+import spendingRoutes from './routes/spending.routes.js';
 import cors from 'cors';
 
 if (!process.env.JWT_SECRET) {
@@ -40,6 +41,8 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/budgets', budgetRoutes);
 
 app.use('/api/allocations', allocationRoutes);
+
+app.use('/api/spending', spendingRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

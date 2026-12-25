@@ -101,11 +101,6 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     ? dashboardSummary.totalSpent > dashboardSummary.totalBudget
     : false;
 
-  // const handleClickLogout = () => {
-  //   logout();
-  //   navigate('/login');
-  // };
-
   const handleCreateBudget: SubmitEventHandler<HTMLFormElement> = async (
     event
   ) => {

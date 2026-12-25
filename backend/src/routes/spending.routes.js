@@ -1,0 +1,100 @@
+import express from 'express';
+import pool from '../config/database';
+import authenticateToken from '../middleware/auth.middleware';
+
+const router = express.Router();
+
+router.post(
+  '/:monthlyBudgetId/:allocationId',
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const monthlyBudgetId = Number(req.params.monthlyBudgetId);
+      const allocationId = Number(req.params.allocationId);
+
+      if (
+        !Number.isInteger(monthlyBudgetId) ||
+        !Number.isInteger(allocationId) ||
+        monthlyBudgetId <= 0 ||
+        allocationId <= 0
+      ) {
+        return res.status(400).json({
+          message: 'Invalid monthly budget id or allocation id',
+        });
+      }
+
+      const budgetOwnershipCheck = await pool.query(
+        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        [monthlyBudgetId, req.user.userId]
+      );
+
+      if (budgetOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Monthly budget not found',
+        });
+      }
+
+      const { amount, spendingDate } = req.body;
+
+      if (
+        typeof amount !== 'number' ||
+        !Number.isFinite(amount) ||
+        amount <= 0
+      ) {
+        return res.status(400).json({
+          message: 'Amount must be a positive number',
+        });
+      }
+
+      const dateRegex = /^[1-9]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+      if (typeof spendingDate !== 'string' || !dateRegex.test(spendingDate)) {
+        return res.status(400).json({
+          message: 'Invalid spending date. Use YYYY-MM-DD',
+        });
+      }
+
+      const parsedDate = new Date(`${spendingDate}T00:00:00.000Z`);
+
+      if (
+        Number.isNaN(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== spendingDate
+      ) {
+        return res.status(400).json({
+          message: 'Invalid spending date. Use YYYY-MM-DD',
+        });
+      }
+
+      const allocationOwnershipCheck = await pool.query(
+        `SELECT id FROM budget_allocations WHERE id = $1 AND monthly_budget_id = $2 AND allocation_type = 'category'`,
+        [allocationId, monthlyBudgetId]
+      );
+
+      if (allocationOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Category allocation not found',
+        });
+      }
+
+      const result = await pool.query(
+        'INSERT INTO spending (allocation_id, amount, spending_date) VALUES ($1, $2, $3) RETURNING *',
+        [allocationId, amount, spendingDate]
+      );
+
+      const addedSpending = result.rows[0];
+
+      return res.status(201).json({
+        message: 'Spending added successfully',
+        addedSpending,
+      });
+    } catch (error) {
+      console.error('Failed to add spending:', error);
+
+      return res.status(500).json({
+        message: 'Internal server error',
+      });
+    }
+  }
+);
+
+export default router;

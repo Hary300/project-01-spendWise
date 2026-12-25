@@ -310,7 +310,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
     const totalBudget = Number(budgetOwnershipCheck.rows[0].total_budget);
 
     const allocationsResult = await pool.query(
-      'SELECT allocation_type, amount, total_spent, category_id, c.name AS category_name, budget_allocations.id AS allocation_id FROM budget_allocations LEFT JOIN categories AS c ON budget_allocations.category_id = c.id WHERE budget_allocations.monthly_budget_id = $1 ORDER BY c.id ASC',
+      'SELECT budget_allocations.allocation_type, budget_allocations.amount,budget_allocations.category_id, categories.name AS category_name, budget_allocations.id AS allocation_id, COALESCE(SUM(spending.amount), 0) AS category_spent FROM budget_allocations LEFT JOIN categories ON budget_allocations.category_id = categories.id LEFT JOIN spending ON budget_allocations.id = spending.allocation_id WHERE budget_allocations.monthly_budget_id = $1 GROUP BY budget_allocations.id, categories.id ORDER BY categories.id ASC',
       [monthlyBudgetId]
     );
 
@@ -324,7 +324,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
     const totalSpent = allocations.reduce(
       (acc, curr) =>
         curr.allocation_type === 'category'
-          ? Number(curr.total_spent) + acc
+          ? Number(curr.category_spent) + acc
           : acc,
       0
     );
@@ -347,7 +347,7 @@ router.get('/:month/summary', authenticateToken, async (req, res) => {
 
     const categorySummaries = categories.map((category) => {
       const amount = Number(category.amount);
-      const categorySpent = Number(category.total_spent);
+      const categorySpent = Number(category.category_spent);
       const remaining = amount - categorySpent;
       return {
         id: category.category_id,
