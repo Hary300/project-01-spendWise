@@ -1,6 +1,6 @@
 import express from 'express';
-import pool from '../config/database';
-import authenticateToken from '../middleware/auth.middleware';
+import pool from '../config/database.js';
+import authenticateToken from '../middleware/auth.middleware.js';
 
 const router = express.Router();
 

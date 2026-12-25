@@ -5,7 +5,6 @@ import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
 import CreateBudgetForm from '../components/dashboard/budget/CreateBudgetForm';
 import EditBudgetForm from '../components/dashboard/budget/EditBudgetForm';
 import EditAllocationForm from '../components/dashboard/allocation/EditAllocationForm';
-import EditSpentForm from '../components/dashboard/allocation/EditSpentForm';
 import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
 import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
 import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
@@ -15,6 +14,8 @@ import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
 import { useBudgetActions } from '../hooks/dashboard/useBudgetActions';
 import { useCategoryActions } from '../hooks/dashboard/useCategoryActions';
 import type { CategorySummary } from '../types/budget';
+import AddExpenseForm from '../components/dashboard/spending/AddExpenseForm';
+import { useSpendingActions } from '../hooks/dashboard/useSpendingActions';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -36,7 +37,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
   const [showEditAllocation, setShowEditAllocation] = useState(false);
-  const [showEditSpent, setShowEditSpent] = useState(false);
+  const [showAddExpense, setShowAddExpense] = useState(false);
 
   const [totalBudget, setTotalBudget] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -44,7 +45,16 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   const [categoryName, setCategoryName] = useState('');
   const [editCategoryName, setEditCategoryName] = useState('');
   const [allocationAmount, setAllocationAmount] = useState('');
-  const [totalSpentInput, setTotalSpentInput] = useState('');
+  const [expenseAmount, setExpenseAmount] = useState('');
+  const [spendingDate, setSpendingDate] = useState(() => {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  });
 
   const [categoryToEdit, setCategoryToEdit] = useState<CategorySummary | null>(
     null
@@ -53,7 +63,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     useState<CategorySummary | null>(null);
   const [allocationToEdit, setAllocationToEdit] =
     useState<AllocationToEdit | null>(null);
-  const [spentAllocationToEdit, setSpentAllocationToEdit] =
+  const [categoryToAddExpense, setCategoryToAddExpense] =
     useState<CategorySummary | null>(null);
 
   const { data: allBudgetsResponse } = useAllBudgets();
@@ -86,12 +96,16 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     isEditCategoryPending,
     isDeleteCategoryPending,
   } = useCategoryActions({ yearMonth, currentBudget, setErrorMessage });
-  const {
-    editAllocation,
-    editSpent,
-    isEditAllocationPending,
-    isEditSpentAllocationPending,
-  } = useAllocationActions({ yearMonth, currentBudget, setErrorMessage });
+  const { editAllocation, isEditAllocationPending } = useAllocationActions({
+    yearMonth,
+    currentBudget,
+    setErrorMessage,
+  });
+  const { addExpense, isAddExpensePending } = useSpendingActions({
+    yearMonth,
+    currentBudget,
+    setErrorMessage,
+  });
 
   const isOverAllocated = dashboardSummary
     ? dashboardSummary.totalAllocated > dashboardSummary.totalBudget
@@ -262,29 +276,39 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     setShowEditAllocation(true);
   };
 
-  const handleShowEditSpent = (category: CategorySummary) => {
+  const handleShowAddExpense = (category: CategorySummary) => {
     setErrorMessage('');
-    setSpentAllocationToEdit(category);
-    setTotalSpentInput(String(category.categorySpent));
-    setShowEditSpent(true);
+    if (category.amount === 0) {
+      setErrorMessage('Please set an allocation amount first.');
+      return;
+    }
+    setCategoryToAddExpense(category);
+    setExpenseAmount('');
+    setShowAddExpense(true);
   };
 
-  const handleEditSpent: SubmitEventHandler<HTMLFormElement> = async (
+  const handleAddExpense: SubmitEventHandler<HTMLFormElement> = async (
     event
   ) => {
     event.preventDefault();
-    if (!spentAllocationToEdit) return;
-    if (await editSpent(spentAllocationToEdit.allocationId, totalSpentInput)) {
-      setSpentAllocationToEdit(null);
-      setTotalSpentInput('');
-      setShowEditSpent(false);
+    if (!categoryToAddExpense) return;
+    if (
+      await addExpense(
+        categoryToAddExpense.allocationId,
+        expenseAmount,
+        spendingDate
+      )
+    ) {
+      setCategoryToAddExpense(null);
+      setExpenseAmount('');
+      setShowAddExpense(false);
     }
   };
 
-  const handleCancelEditSpent = () => {
-    setShowEditSpent(false);
-    setSpentAllocationToEdit(null);
-    setTotalSpentInput('');
+  const handleCancelAddExpense = () => {
+    setShowAddExpense(false);
+    setCategoryToAddExpense(null);
+    setExpenseAmount('');
     setErrorMessage('');
   };
 
@@ -350,7 +374,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
               onDeleteCategory={handleShowDeleteCategory}
               onEditCategoryAllocation={handleShowEditAllocation}
               onEditSavingsAllocation={handleShowEditSavingsAllocation}
-              onEditSpent={handleShowEditSpent}
+              onAddExpense={handleShowAddExpense}
             />
             {showEditBudget && (
               <EditBudgetForm
@@ -401,16 +425,21 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 errorMessage={errorMessage}
               />
             )}
-            {showEditSpent && spentAllocationToEdit && (
-              <EditSpentForm
-                onSubmit={handleEditSpent}
-                categoryName={spentAllocationToEdit.categoryName}
-                currentTotalSpent={totalSpentInput}
-                onEditSpentChange={setTotalSpentInput}
+            {showAddExpense && categoryToAddExpense && (
+              <AddExpenseForm
+                onSubmit={handleAddExpense}
+                categoryName={categoryToAddExpense.categoryName}
+                amount={expenseAmount}
+                onAmountChange={setExpenseAmount}
                 errorMessage={errorMessage}
-                isPending={isEditSpentAllocationPending}
-                onCancel={handleCancelEditSpent}
+                isPending={isAddExpensePending}
+                onCancel={handleCancelAddExpense}
+                spendingDate={spendingDate}
+                onSpendingDateChange={setSpendingDate}
               />
+            )}
+            {errorMessage && (
+              <p className='text-sm text-red-500'>{errorMessage}</p>
             )}
             {isOverAllocated && (
               <p>

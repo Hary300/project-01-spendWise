@@ -4,6 +4,7 @@ import { useCopyBudget } from '../budget/useCopyBudget';
 import { useEditBudget } from '../budget/useEditBudget';
 import type { BudgetItem } from '../../types/budget';
 import { getDashboardActionErrorMessage } from './dashboardActionUtils';
+import { getAmountError } from '../../lib/amountValidation';
 
 interface UseBudgetActionsOptions {
   yearMonth: string;
@@ -11,22 +12,22 @@ interface UseBudgetActionsOptions {
   setErrorMessage: (message: string) => void;
 }
 
-const getAmountError = (value: string): string | null => {
-  if (value.trim() === '') {
-    return 'Please enter a total budget.';
-  }
+// const getAmountError = (value: string): string | null => {
+//   if (value.trim() === '') {
+//     return 'Please enter a total budget.';
+//   }
 
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) {
-    return 'Please enter a valid budget amount.';
-  }
+//   const amount = Number(value);
+//   if (!Number.isFinite(amount)) {
+//     return 'Please enter a valid budget amount.';
+//   }
 
-  if (amount <= 0) {
-    return 'Budget must be greater than 0.';
-  }
+//   if (amount <= 0) {
+//     return 'Budget must be greater than 0.';
+//   }
 
-  return null;
-};
+//   return null;
+// };
 
 export const useBudgetActions = ({
   yearMonth,
@@ -42,9 +43,19 @@ export const useBudgetActions = ({
     useEditBudget();
 
   const createBudget = async (value: string): Promise<boolean> => {
-    const amountError = getAmountError(value);
+    const amountError = getAmountError(
+      value,
+      'Amount is required.',
+      'Please enter a valid budget amount.'
+    );
+
     if (amountError) {
       setErrorMessage(amountError);
+      return false;
+    }
+
+    if (Number(value) === 0) {
+      setErrorMessage('BUdget amount must be greater than zero.');
       return false;
     }
 
@@ -54,6 +65,7 @@ export const useBudgetActions = ({
         month: yearMonth,
         totalBudget: Number(value),
       });
+      await queryClient.invalidateQueries({ queryKey: ['budgets'] });
       await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
       return true;
     } catch (error) {
@@ -93,9 +105,19 @@ export const useBudgetActions = ({
       return false;
     }
 
-    const amountError = getAmountError(value);
+    const amountError = getAmountError(
+      value,
+      'Amount is required.',
+      'Please enter a valid budget amount.'
+    );
+
     if (amountError) {
       setErrorMessage(amountError);
+      return false;
+    }
+
+    if (Number(value) === 0) {
+      setErrorMessage('BUdget amount must be greater than zero.');
       return false;
     }
 

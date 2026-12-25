@@ -1,8 +1,5 @@
 import api from '../api/axiosInstance';
-import type {
-  EditAllocationResponse,
-  EditSpentAllocationResponse,
-} from '../types/allocation';
+import type { EditAllocationResponse } from '../types/allocation';
 
 export interface EditAllocationParams {
   monthlyBudgetId: number;
@@ -22,21 +19,5 @@ export const editAllocation = async (
     body
   );
 
-  return response.data;
-};
-
-export type EditSpentAllocationParams = EditAllocationParams;
-export interface EditSpentAllocationBody {
-  totalSpent: number;
-}
-
-export const editSpentAllocation = async (
-  params: EditSpentAllocationParams,
-  body: EditSpentAllocationBody
-): Promise<EditSpentAllocationResponse> => {
-  const response = await api.patch<EditSpentAllocationResponse>(
-    `/allocations/${params.monthlyBudgetId}/${params.allocationId}/spending`,
-    body
-  );
   return response.data;
 };

@@ -8,7 +8,7 @@ interface CategoryListProps {
   onEditCategory: (category: CategorySummary) => void;
   onDeleteCategory: (category: CategorySummary) => void;
   onEditAllocation: (category: CategorySummary) => void;
-  onEditSpent: (category: CategorySummary) => void;
+  onAddExpense: (category: CategorySummary) => void;
 }
 const CategoryList = ({
   categories,
@@ -16,7 +16,7 @@ const CategoryList = ({
   onEditCategory,
   onDeleteCategory,
   onEditAllocation,
-  onEditSpent,
+  onAddExpense,
 }: CategoryListProps) => {
   return (
     <>
@@ -113,10 +113,10 @@ const CategoryList = ({
                     Edit name
                   </button>
                   <button
-                    onClick={() => onEditSpent(category)}
+                    onClick={() => onAddExpense(category)}
                     className='text-xs font-medium text-primary transition-colors hover:opacity-70'
                   >
-                    Edit spent
+                    Add Expense
                   </button>
                   <button
                     onClick={() => onEditAllocation(category)}

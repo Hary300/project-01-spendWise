@@ -11,7 +11,7 @@ interface BudgetSummaryProps {
   onDeleteCategory: (category: CategorySummary) => void;
   onEditCategoryAllocation: (category: CategorySummary) => void;
   onEditSavingsAllocation: () => void;
-  onEditSpent: (category: CategorySummary) => void;
+  onAddExpense: (category: CategorySummary) => void;
 }
 
 const BudgetSummary = ({
@@ -22,7 +22,7 @@ const BudgetSummary = ({
   onDeleteCategory,
   onEditCategoryAllocation,
   onEditSavingsAllocation,
-  onEditSpent,
+  onAddExpense,
 }: BudgetSummaryProps) => {
   return (
     <>
@@ -96,7 +96,7 @@ const BudgetSummary = ({
         onEditCategory={onEditCategory}
         onDeleteCategory={onDeleteCategory}
         onEditAllocation={onEditCategoryAllocation}
-        onEditSpent={onEditSpent}
+        onAddExpense={onAddExpense}
       />
     </>
   );
