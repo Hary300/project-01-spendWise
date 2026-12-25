@@ -388,16 +388,18 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
             </Modal>
           )}
           {showCopyBudget && (
-            <CopyBudgetForm
-              sourceMonth={sourceMonth}
-              sourceBudget={sourceBudget}
-              onCopy={handleCopyBudget}
-              yearMonth={yearMonth}
-              onSourceMonthChange={setSourceMonth}
-              availableBudgets={availableBudgets}
-              onCancel={handleCancelCopyBudget}
-              isCopyPending={isCopyPending}
-            />
+            <Modal onClose={handleCancelCopyBudget}>
+              <CopyBudgetForm
+                sourceMonth={sourceMonth}
+                sourceBudget={sourceBudget}
+                onCopy={handleCopyBudget}
+                yearMonth={yearMonth}
+                onSourceMonthChange={setSourceMonth}
+                availableBudgets={availableBudgets}
+                onCancel={handleCancelCopyBudget}
+                isCopyPending={isCopyPending}
+              />
+            </Modal>
           )}
         </>
       ) : dashboardSummaryError ? (
