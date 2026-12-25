@@ -8,7 +8,7 @@ interface EditBudgetFormProps {
   isEditPending: boolean;
 }
 
-const EditBudgetForm = ({
+const EditTotalBudgetForm = ({
   onSubmit,
   totalBudget,
   onCancel,
@@ -37,4 +37,4 @@ const EditBudgetForm = ({
   );
 };
 
-export default EditBudgetForm;
+export default EditTotalBudgetForm;

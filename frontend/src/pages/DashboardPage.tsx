@@ -3,7 +3,6 @@ import { useState, type SubmitEventHandler } from 'react';
 import BudgetSummary from '../components/dashboard/budget/BudgetSummary';
 import CopyBudgetForm from '../components/dashboard/budget/CopyBudgetForm';
 import CreateBudgetForm from '../components/dashboard/budget/CreateBudgetForm';
-import EditBudgetForm from '../components/dashboard/budget/EditBudgetForm';
 import EditAllocationForm from '../components/dashboard/allocation/EditAllocationForm';
 import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
 import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
@@ -19,6 +18,7 @@ import { useSpendingActions } from '../hooks/dashboard/useSpendingActions';
 import type { AddExpense } from '../types/spending';
 import ExpenseSuccessModal from '../components/dashboard/spending/ExpenseSuccessModal';
 import Modal from '../components/dashboard/Modal';
+import EditTotalBudgetForm from '../components/dashboard/budget/EditTotalBudget';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -421,7 +421,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
               <p className='text-sm text-red-500'>{errorMessage}</p>
             )}
             {showEditBudget && (
-              <EditBudgetForm
+              <EditTotalBudgetForm
                 onSubmit={handleEditBudget}
                 totalBudget={totalBudget}
                 onTotalBudgetChange={setTotalBudget}
@@ -430,14 +430,16 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
               />
             )}
             {showCreateCategory && (
-              <CreateCategoryForm
-                categoryName={categoryName}
-                onCategoryNameChange={setCategoryName}
-                onCancel={handleCancelCreateCategory}
-                onSubmit={handleCreateCategory}
-                isPending={isCreateCategoryPending}
-                errorMessage={errorMessage}
-              />
+              <Modal onClose={handleCancelCreateCategory}>
+                <CreateCategoryForm
+                  categoryName={categoryName}
+                  onCategoryNameChange={setCategoryName}
+                  onCancel={handleCancelCreateCategory}
+                  onSubmit={handleCreateCategory}
+                  isPending={isCreateCategoryPending}
+                  errorMessage={errorMessage}
+                />
+              </Modal>
             )}
             {showEditCategory && (
               <EditCategoryForm
