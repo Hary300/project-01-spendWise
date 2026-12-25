@@ -376,6 +376,9 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
               onEditSavingsAllocation={handleShowEditSavingsAllocation}
               onAddExpense={handleShowAddExpense}
             />
+            {errorMessage && (
+              <p className='text-sm text-red-500'>{errorMessage}</p>
+            )}
             {showEditBudget && (
               <EditBudgetForm
                 onSubmit={handleEditBudget}
@@ -438,9 +441,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 onSpendingDateChange={setSpendingDate}
               />
             )}
-            {errorMessage && (
-              <p className='text-sm text-red-500'>{errorMessage}</p>
-            )}
+
             {isOverAllocated && (
               <p>
                 Your total allocations exceed your monthly budget. Please adjust

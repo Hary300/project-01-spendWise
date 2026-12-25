@@ -42,7 +42,7 @@ router.post('/', authenticateToken, async (req, res) => {
     const newMonthlyBudget = result.rows[0];
 
     await client.query(
-      `INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, NULL, 'savings', 0, 0)`,
+      `INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount) VALUES ($1, NULL, 'savings', 0)`,
       [newMonthlyBudget.id]
     );
 
@@ -173,13 +173,12 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
         : null;
 
       await client.query(
-        'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, $2, $3, $4, $5)',
+        'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount) VALUES ($1, $2, $3, $4)',
         [
           copiedMonthlyBudget.id,
           newCategoryId,
           allocation.allocation_type,
           allocation.amount,
-          0,
         ]
       );
     }

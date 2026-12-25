@@ -112,7 +112,7 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
     }
 
     const result = await pool.query(
-      `INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount, total_spent) VALUES ($1, $2, 'category', $3, 0) RETURNING monthly_budget_id, category_id, allocation_type, amount, total_spent`,
+      `INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount) VALUES ($1, $2, 'category', $3) RETURNING monthly_budget_id, category_id, allocation_type, amount`,
       [monthlyBudgetId, categoryId, amount]
     );
 
@@ -178,21 +178,13 @@ router.patch(
       }
 
       const allocationOwnershipCheck = await pool.query(
-        'SELECT id, total_spent FROM budget_allocations WHERE id = $1 AND monthly_budget_id = $2',
+        'SELECT id FROM budget_allocations WHERE id = $1 AND monthly_budget_id = $2',
         [allocationId, monthlyBudgetId]
       );
 
       if (allocationOwnershipCheck.rows.length === 0) {
         return res.status(404).json({
           message: 'Budget allocation not found',
-        });
-      }
-
-      const totalSpent = Number(allocationOwnershipCheck.rows[0].total_spent);
-
-      if (amount < totalSpent) {
-        return res.status(400).json({
-          message: 'New allocation cannot be less than total spent',
         });
       }
 
