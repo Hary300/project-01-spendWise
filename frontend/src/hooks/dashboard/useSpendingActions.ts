@@ -4,6 +4,7 @@ import type { BudgetItem } from '../../types/budget';
 import { getDashboardActionErrorMessage } from './dashboardActionUtils';
 import { getAmountError } from '../../lib/amountValidation';
 import type { AddExpense } from '../../types/spending';
+import { useDeleteExpense } from '../spending/usesDeleteExpense';
 
 interface UseSpendingActionsOptions {
   yearMonth: string;
@@ -19,6 +20,10 @@ export const useSpendingActions = ({
   const queryClient = useQueryClient();
   const { mutateAsync: addExpenseMutation, isPending: isAddExpensePending } =
     useAddExpense();
+  const {
+    mutateAsync: deleteExpenseMutation,
+    isPending: isDeleteExpensePending,
+  } = useDeleteExpense();
 
   const addExpense = async (
     allocationId: number,
@@ -64,8 +69,38 @@ export const useSpendingActions = ({
       return null;
     }
   };
+
+  const undoExpense = async (
+    allocationId: number,
+    spendingId: number
+  ): Promise<boolean> => {
+    try {
+      if (!currentBudget) {
+        setErrorMessage('No budget is available to undo this expense.');
+        return false;
+      }
+      setErrorMessage('');
+      await deleteExpenseMutation({
+        params: {
+          monthlyBudgetId: currentBudget.id,
+          allocationId,
+          spendingId,
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      return true;
+    } catch (error) {
+      setErrorMessage(
+        getDashboardActionErrorMessage(error, 'Failed to undo expense.')
+      );
+      return false;
+    }
+  };
+
   return {
     addExpense,
+    undoExpense,
     isAddExpensePending,
+    isDeleteExpensePending,
   };
 };

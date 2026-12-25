@@ -10,3 +10,13 @@ export interface AddExpenseResponse {
   message: string;
   addedSpending: AddExpense;
 }
+
+export interface DeletedExpense {
+  id: number;
+  amount: string;
+}
+
+export interface DeleteExpenseResponse {
+  message: string;
+  deletedSpending: DeletedExpense;
+}

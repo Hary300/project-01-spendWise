@@ -71,6 +71,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     expense: AddExpense;
     categoryName: string;
     previousSpent: number;
+    allocationId: number;
   } | null>(null);
 
   const { data: allBudgetsResponse } = useAllBudgets();
@@ -108,7 +109,12 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     currentBudget,
     setErrorMessage,
   });
-  const { addExpense, isAddExpensePending } = useSpendingActions({
+  const {
+    addExpense,
+    undoExpense,
+    isAddExpensePending,
+    isDeleteExpensePending,
+  } = useSpendingActions({
     yearMonth,
     currentBudget,
     setErrorMessage,
@@ -312,6 +318,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
       expense: addedExpense,
       categoryName: categoryToAddExpense.categoryName,
       previousSpent: categoryToAddExpense.categorySpent,
+      allocationId: categoryToAddExpense.allocationId,
     });
 
     setCategoryToAddExpense(null);
@@ -324,6 +331,19 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     setCategoryToAddExpense(null);
     setExpenseAmount('');
     setErrorMessage('');
+  };
+
+  const handleUndoExpense = async () => {
+    if (!successExpense) return;
+
+    const isSuccessToDelete = await undoExpense(
+      successExpense.allocationId,
+      successExpense.expense.id
+    );
+
+    if (isSuccessToDelete) {
+      setSuccessExpense(null);
+    }
   };
 
   return (
@@ -461,7 +481,8 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 categoryName={successExpense.categoryName}
                 previousSpent={successExpense.previousSpent}
                 onOkay={() => setSuccessExpense(null)}
-                onUndo={() => {}}
+                onUndo={handleUndoExpense}
+                isUndoPending={isDeleteExpensePending}
               />
             )}
 

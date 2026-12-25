@@ -1,5 +1,8 @@
 import api from '../api/axiosInstance';
-import type { AddExpenseResponse } from '../types/spending';
+import type {
+  AddExpenseResponse,
+  DeleteExpenseResponse,
+} from '../types/spending';
 
 export interface AddExpenseParams {
   monthlyBudgetId: number;
@@ -18,5 +21,19 @@ export const addExpense = async (
     `/spending/${params.monthlyBudgetId}/${params.allocationId}`,
     body
   );
+  return response.data;
+};
+
+export interface DeleteExpenseParams extends AddExpenseParams {
+  spendingId: number;
+}
+
+export const deleteExpense = async (
+  params: DeleteExpenseParams
+): Promise<DeleteExpenseResponse> => {
+  const response = await api.delete<DeleteExpenseResponse>(
+    `/spending/${params.monthlyBudgetId}/${params.allocationId}/${params.spendingId}`
+  );
+
   return response.data;
 };

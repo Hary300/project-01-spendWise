@@ -142,7 +142,7 @@ router.delete(
       }
 
       const result = await pool.query(
-        'DELETE FROM spending WHERE id = $1 AND allocation_id = $2 RETURNING id',
+        'DELETE FROM spending WHERE id = $1 AND allocation_id = $2 RETURNING id, amount',
         [spendingId, allocationId]
       );
 
@@ -152,8 +152,11 @@ router.delete(
         });
       }
 
+      const deletedSpending = result.rows[0];
+
       return res.status(200).json({
         message: 'Spending undone successfully',
+        deletedSpending,
       });
     } catch (error) {
       console.error('Failed to undo spending:', error);
