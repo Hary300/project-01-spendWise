@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Tags, Trash2 } from 'lucide-react';
 import type { CategorySummary } from '../../../types/budget';
 import { cn } from '../../../lib/utils';
 
@@ -22,117 +22,141 @@ const CategoryList = ({
     <>
       <h2 className='text-lg font-semibold text-text-primary'>Categories</h2>
       {categories.length === 0 ? (
-        <p className='text-sm text-text-muted'>
-          No categories yet. Add a category to get started.
-        </p>
+        <div className='flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-surface px-6 py-10 text-center'>
+          <div className='rounded-full bg-primary-soft p-4'>
+            <Tags size={24} className='text-primary' />
+          </div>
+
+          <div className='flex flex-col gap-1'>
+            <h3 className='font-semibold text-text-primary'>
+              No Categories Yet
+            </h3>
+            <p className='max-w-sm text-sm text-text-muted'>
+              Start organizing your budget by adding your first category
+            </p>
+          </div>
+
+          <button
+            type='button'
+            onClick={onAddCategory}
+            className='rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90'
+          >
+            Add Your First Category
+          </button>
+        </div>
       ) : (
-        <ul className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
-          {categories.map((category) => {
-            const progress =
-              category.amount > 0
-                ? (category.categorySpent / category.amount) * 100
-                : 0;
-            const progressColor =
-              progress < 50
-                ? 'bg-green-500'
-                : progress <= 70
-                  ? 'bg-yellow-500'
-                  : 'bg-red-500';
-            return (
-              <li
-                key={category.id}
-                className='flex flex-col gap-4 rounded-xl border border-border bg-surface p-5'
-              >
-                <div className='flex items-center justify-between'>
-                  <h3 className='font-semibold text-text-primary'>
-                    {category.categoryName}
-                  </h3>
+        <>
+          <ul className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+            {categories.map((category) => {
+              const progress =
+                category.amount > 0
+                  ? (category.categorySpent / category.amount) * 100
+                  : 0;
+              const progressColor =
+                progress < 50
+                  ? 'bg-green-500'
+                  : progress <= 70
+                    ? 'bg-yellow-500'
+                    : 'bg-red-500';
+              return (
+                <li
+                  key={category.id}
+                  className='flex flex-col gap-4 rounded-xl border border-border bg-surface p-5'
+                >
+                  <div className='flex items-center justify-between'>
+                    <h3 className='font-semibold text-text-primary'>
+                      {category.categoryName}
+                    </h3>
 
-                  <button
-                    onClick={() => onDeleteCategory(category)}
-                    className='rounded-md p-2 text-red-500 transition-colors hover:bg-red-50'
-                    aria-label='Delete category'
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-                <div className='flex items-center justify-between'>
-                  <div>
-                    <div className='flex flex-col gap-1'>
-                      <p className='text-xs font-medium text-text-muted'>
-                        Spent
-                      </p>
-                      <p className='text-lg font-semibold text-text-primary'>
-                        {category.categorySpent}
-                      </p>
+                    <button
+                      onClick={() => onDeleteCategory(category)}
+                      className='rounded-md p-2 text-red-500 transition-colors hover:bg-red-50'
+                      aria-label='Delete category'
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                  <div className='flex items-center justify-between'>
+                    <div>
+                      <div className='flex flex-col gap-1'>
+                        <p className='text-xs font-medium text-text-muted'>
+                          Spent
+                        </p>
+                        <p className='text-lg font-semibold text-text-primary'>
+                          {category.categorySpent}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className='text-right'>
+                      <div className='flex flex-col gap-1'>
+                        <p className='text-xs font-medium text-text-muted'>
+                          Allocation
+                        </p>
+                        <p className='text-lg font-semibold text-text-primary'>
+                          {category.amount}
+                        </p>
+                      </div>
                     </div>
                   </div>
 
-                  <div className='text-right'>
-                    <div className='flex flex-col gap-1'>
-                      <p className='text-xs font-medium text-text-muted'>
-                        Allocation
-                      </p>
-                      <p className='text-lg font-semibold text-text-primary'>
-                        {category.amount}
-                      </p>
-                    </div>
+                  <div className='flex justify-between items-center'>
+                    <p className='text-xs font-medium text-text-muted'>
+                      Budget used
+                    </p>
+                    <p className='text-lg font-semibold text-text-primary'>
+                      {Math.round(progress)}%
+                    </p>
                   </div>
-                </div>
 
-                <div className='flex justify-between items-center'>
-                  <p className='text-xs font-medium text-text-muted'>
-                    Budget used
-                  </p>
-                  <p className='text-lg font-semibold text-text-primary'>
-                    {Math.round(progress)}%
-                  </p>
-                </div>
+                  <div className='h-2.5 w-full overflow-hidden rounded-full bg-border'>
+                    <div
+                      className={cn('h-full w-0 rounded-full', progressColor)}
+                      style={{ width: `${Math.min(progress, 100)}%` }}
+                    ></div>
+                  </div>
 
-                <div className='h-2.5 w-full overflow-hidden rounded-full bg-border'>
-                  <div
-                    className={cn('h-full w-0 rounded-full', progressColor)}
-                    style={{ width: `${Math.min(progress, 100)}%` }}
-                  ></div>
-                </div>
+                  <div className='flex justify-between items-center'>
+                    <p className='text-xs font-medium text-text-muted'>
+                      Remaining
+                    </p>
+                    <p className='text-lg font-semibold text-text-primary'>
+                      {category.remaining}
+                    </p>
+                  </div>
 
-                <div className='flex justify-between items-center'>
-                  <p className='text-xs font-medium text-text-muted'>
-                    Remaining
-                  </p>
-                  <p className='text-lg font-semibold text-text-primary'>
-                    {category.remaining}
-                  </p>
-                </div>
-
-                <div className='flex justify-end gap-4'>
-                  <button
-                    onClick={() => onEditCategory(category)}
-                    className='text-xs font-medium text-primary transition-colors hover:opacity-70'
-                  >
-                    Edit name
-                  </button>
-                  <button
-                    onClick={() => onAddExpense(category)}
-                    className='text-xs font-medium text-primary transition-colors hover:opacity-70'
-                  >
-                    Add Expense
-                  </button>
-                  <button
-                    onClick={() => onEditAllocation(category)}
-                    className='text-xs font-medium text-primary transition-colors hover:opacity-70'
-                  >
-                    Edit allocation
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className='flex justify-end gap-4'>
+                    <button
+                      onClick={() => onEditCategory(category)}
+                      className='text-xs font-medium text-primary transition-colors hover:opacity-70'
+                    >
+                      Edit name
+                    </button>
+                    <button
+                      onClick={() => onAddExpense(category)}
+                      className='text-xs font-medium text-primary transition-colors hover:opacity-70'
+                    >
+                      Add Expense
+                    </button>
+                    <button
+                      onClick={() => onEditAllocation(category)}
+                      className='text-xs font-medium text-primary transition-colors hover:opacity-70'
+                    >
+                      Edit allocation
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            onClick={onAddCategory}
+            className='rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90'
+          >
+            Add category
+          </button>
+        </>
       )}
-      <button onClick={onAddCategory} className='bg-blue-500'>
-        Add category
-      </button>
     </>
   );
 };

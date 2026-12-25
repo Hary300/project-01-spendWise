@@ -6,6 +6,7 @@ interface ExpenseSuccessModalProps {
   categoryName: string;
   previousSpent: number;
   isUndoPending: boolean;
+  errorMessage: string;
   onOkay: () => void;
   onUndo: () => void;
 }
@@ -14,6 +15,7 @@ const ExpenseSuccessModal = ({
   categoryName,
   previousSpent,
   isUndoPending,
+  errorMessage,
   onOkay,
   onUndo,
 }: ExpenseSuccessModalProps) => {
@@ -74,6 +76,12 @@ const ExpenseSuccessModal = ({
             </span>
           </div>
         </div>
+
+        {errorMessage && (
+          <p className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'>
+            {errorMessage}
+          </p>
+        )}
 
         <div className='flex gap-3'>
           <button

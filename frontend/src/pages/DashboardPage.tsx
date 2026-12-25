@@ -67,7 +67,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     useState<AllocationToEdit | null>(null);
   const [categoryToAddExpense, setCategoryToAddExpense] =
     useState<CategorySummary | null>(null);
-  const [successExpense, setSuccessExpense] = useState<{
+  const [expenseSuccessData, setExpenseSuccessData] = useState<{
     expense: AddExpense;
     categoryName: string;
     previousSpent: number;
@@ -314,7 +314,9 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
 
     if (!addedExpense) return;
 
-    setSuccessExpense({
+    setErrorMessage('');
+
+    setExpenseSuccessData({
       expense: addedExpense,
       categoryName: categoryToAddExpense.categoryName,
       previousSpent: categoryToAddExpense.categorySpent,
@@ -334,15 +336,15 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   };
 
   const handleUndoExpense = async () => {
-    if (!successExpense) return;
+    if (!expenseSuccessData) return;
 
     const isSuccessToDelete = await undoExpense(
-      successExpense.allocationId,
-      successExpense.expense.id
+      expenseSuccessData.allocationId,
+      expenseSuccessData.expense.id
     );
 
     if (isSuccessToDelete) {
-      setSuccessExpense(null);
+      setExpenseSuccessData(null);
     }
   };
 
@@ -475,14 +477,15 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 onSpendingDateChange={setSpendingDate}
               />
             )}
-            {successExpense && (
+            {expenseSuccessData && (
               <ExpenseSuccessModal
-                expense={successExpense.expense}
-                categoryName={successExpense.categoryName}
-                previousSpent={successExpense.previousSpent}
-                onOkay={() => setSuccessExpense(null)}
+                expense={expenseSuccessData.expense}
+                categoryName={expenseSuccessData.categoryName}
+                previousSpent={expenseSuccessData.previousSpent}
+                onOkay={() => setExpenseSuccessData(null)}
                 onUndo={handleUndoExpense}
                 isUndoPending={isDeleteExpensePending}
+                errorMessage={errorMessage}
               />
             )}
 
