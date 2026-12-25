@@ -97,4 +97,72 @@ router.post(
   }
 );
 
+router.delete(
+  '/:monthlyBudgetId/:allocationId/:spendingId',
+  authenticateToken,
+  async (req, res) => {
+    try {
+      const monthlyBudgetId = Number(req.params.monthlyBudgetId);
+      const allocationId = Number(req.params.allocationId);
+      const spendingId = Number(req.params.spendingId);
+
+      if (
+        !Number.isInteger(monthlyBudgetId) ||
+        !Number.isInteger(allocationId) ||
+        !Number.isInteger(spendingId) ||
+        monthlyBudgetId <= 0 ||
+        allocationId <= 0 ||
+        spendingId <= 0
+      ) {
+        return res.status(400).json({
+          message: 'Invalid monthly budget id, allocation id, or spending id',
+        });
+      }
+
+      const budgetOwnershipCheck = await pool.query(
+        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        [monthlyBudgetId, req.user.userId]
+      );
+
+      if (budgetOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Monthly budget not found',
+        });
+      }
+
+      const allocationOwnershipCheck = await pool.query(
+        `SELECT id FROM budget_allocations WHERE id = $1 AND monthly_budget_id = $2 AND allocation_type = 'category'`,
+        [allocationId, monthlyBudgetId]
+      );
+
+      if (allocationOwnershipCheck.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Category allocation not found',
+        });
+      }
+
+      const result = await pool.query(
+        'DELETE FROM spending WHERE id = $1 AND allocation_id = $2 RETURNING id',
+        [spendingId, allocationId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: 'Spending not found',
+        });
+      }
+
+      return res.status(200).json({
+        message: 'Spending undone successfully',
+      });
+    } catch (error) {
+      console.error('Failed to undo spending:', error);
+
+      return res.status(500).json({
+        message: 'Internal server error',
+      });
+    }
+  }
+);
+
 export default router;

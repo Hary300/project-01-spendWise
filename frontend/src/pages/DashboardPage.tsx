@@ -16,6 +16,8 @@ import { useCategoryActions } from '../hooks/dashboard/useCategoryActions';
 import type { CategorySummary } from '../types/budget';
 import AddExpenseForm from '../components/dashboard/spending/AddExpenseForm';
 import { useSpendingActions } from '../hooks/dashboard/useSpendingActions';
+import type { AddExpense } from '../types/spending';
+import ExpenseSuccessModal from '../components/dashboard/spending/ExpenseSuccessModal';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -65,6 +67,11 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     useState<AllocationToEdit | null>(null);
   const [categoryToAddExpense, setCategoryToAddExpense] =
     useState<CategorySummary | null>(null);
+  const [successExpense, setSuccessExpense] = useState<{
+    expense: AddExpense;
+    categoryName: string;
+    previousSpent: number;
+  } | null>(null);
 
   const { data: allBudgetsResponse } = useAllBudgets();
   const {
@@ -292,17 +299,24 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   ) => {
     event.preventDefault();
     if (!categoryToAddExpense) return;
-    if (
-      await addExpense(
-        categoryToAddExpense.allocationId,
-        expenseAmount,
-        spendingDate
-      )
-    ) {
-      setCategoryToAddExpense(null);
-      setExpenseAmount('');
-      setShowAddExpense(false);
-    }
+
+    const addedExpense = await addExpense(
+      categoryToAddExpense.allocationId,
+      expenseAmount,
+      spendingDate
+    );
+
+    if (!addedExpense) return;
+
+    setSuccessExpense({
+      expense: addedExpense,
+      categoryName: categoryToAddExpense.categoryName,
+      previousSpent: categoryToAddExpense.categorySpent,
+    });
+
+    setCategoryToAddExpense(null);
+    setExpenseAmount('');
+    setShowAddExpense(false);
   };
 
   const handleCancelAddExpense = () => {
@@ -439,6 +453,15 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 onCancel={handleCancelAddExpense}
                 spendingDate={spendingDate}
                 onSpendingDateChange={setSpendingDate}
+              />
+            )}
+            {successExpense && (
+              <ExpenseSuccessModal
+                expense={successExpense.expense}
+                categoryName={successExpense.categoryName}
+                previousSpent={successExpense.previousSpent}
+                onOkay={() => setSuccessExpense(null)}
+                onUndo={() => {}}
               />
             )}
 

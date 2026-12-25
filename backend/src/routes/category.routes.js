@@ -48,7 +48,7 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
     const newCategory = result.rows[0];
 
     await client.query(
-      'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount) VALUES ($1, $2, $3, $4, $5)',
+      'INSERT INTO budget_allocations (monthly_budget_id, category_id, allocation_type, amount) VALUES ($1, $2, $3, $4)',
       [monthlyBudgetId, newCategory.id, 'category', 0]
     );
 

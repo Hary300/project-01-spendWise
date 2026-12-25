@@ -1,5 +1,5 @@
 import api from '../api/axiosInstance';
-import type { AddExpense } from '../types/spending';
+import type { AddExpenseResponse } from '../types/spending';
 
 export interface AddExpenseParams {
   monthlyBudgetId: number;
@@ -13,8 +13,8 @@ export interface AddExpenseBody {
 export const addExpense = async (
   params: AddExpenseParams,
   body: AddExpenseBody
-): Promise<AddExpense> => {
-  const response = await api.post<AddExpense>(
+): Promise<AddExpenseResponse> => {
+  const response = await api.post<AddExpenseResponse>(
     `/spending/${params.monthlyBudgetId}/${params.allocationId}`,
     body
   );

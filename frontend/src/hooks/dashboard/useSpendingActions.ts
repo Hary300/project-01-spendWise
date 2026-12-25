@@ -3,6 +3,7 @@ import { useAddExpense } from '../spending/useAddExpense';
 import type { BudgetItem } from '../../types/budget';
 import { getDashboardActionErrorMessage } from './dashboardActionUtils';
 import { getAmountError } from '../../lib/amountValidation';
+import type { AddExpense } from '../../types/spending';
 
 interface UseSpendingActionsOptions {
   yearMonth: string;
@@ -23,10 +24,10 @@ export const useSpendingActions = ({
     allocationId: number,
     value: string,
     spendingDate: string
-  ): Promise<boolean> => {
+  ): Promise<AddExpense | null> => {
     if (!currentBudget) {
       setErrorMessage('No budget is available to add an expense.');
-      return false;
+      return null;
     }
 
     const amountError = getAmountError(
@@ -37,17 +38,17 @@ export const useSpendingActions = ({
 
     if (amountError) {
       setErrorMessage(amountError);
-      return false;
+      return null;
     }
 
     if (Number(value) === 0) {
       setErrorMessage('Expense amount must be greater than zero.');
-      return false;
+      return null;
     }
 
     setErrorMessage('');
     try {
-      await addExpenseMutation({
+      const response = await addExpenseMutation({
         params: {
           monthlyBudgetId: currentBudget.id,
           allocationId,
@@ -55,12 +56,12 @@ export const useSpendingActions = ({
         body: { amount: Number(value), spendingDate },
       });
       await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
-      return true;
+      return response.addedSpending;
     } catch (error) {
       setErrorMessage(
         getDashboardActionErrorMessage(error, 'Failed to add expense.')
       );
-      return false;
+      return null;
     }
   };
   return {
