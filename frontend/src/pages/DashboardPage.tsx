@@ -18,6 +18,7 @@ import AddExpenseForm from '../components/dashboard/spending/AddExpenseForm';
 import { useSpendingActions } from '../hooks/dashboard/useSpendingActions';
 import type { AddExpense } from '../types/spending';
 import ExpenseSuccessModal from '../components/dashboard/spending/ExpenseSuccessModal';
+import Modal from '../components/dashboard/Modal';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -375,14 +376,16 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
             </div>
           </div>
           {showCreateBudget && (
-            <CreateBudgetForm
-              onSubmit={handleCreateBudget}
-              errorMessage={errorMessage}
-              totalBudget={totalBudget}
-              onTotalBudgetChange={setTotalBudget}
-              isPending={isCreatePending}
-              onCancel={handleCancelCreateBudget}
-            />
+            <Modal onClose={handleCancelCreateBudget}>
+              <CreateBudgetForm
+                onSubmit={handleCreateBudget}
+                errorMessage={errorMessage}
+                totalBudget={totalBudget}
+                onTotalBudgetChange={setTotalBudget}
+                isPending={isCreatePending}
+                onCancel={handleCancelCreateBudget}
+              />
+            </Modal>
           )}
           {showCopyBudget && (
             <CopyBudgetForm
