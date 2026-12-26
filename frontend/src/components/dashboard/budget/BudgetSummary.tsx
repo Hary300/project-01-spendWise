@@ -13,6 +13,7 @@ interface BudgetSummaryProps {
   onEditCategoryAllocation: (category: CategorySummary) => void;
   onEditSavingsAllocation: () => void;
   onAddExpense: (category: CategorySummary) => void;
+  currency: string;
 }
 
 const BudgetSummary = ({
@@ -24,6 +25,7 @@ const BudgetSummary = ({
   onEditCategoryAllocation,
   onEditSavingsAllocation,
   onAddExpense,
+  currency,
 }: BudgetSummaryProps) => {
   return (
     <>
@@ -40,28 +42,28 @@ const BudgetSummary = ({
             </button>
           </div>
           <p className='text-2xl font-semibold text-text-primary'>
-            {formatCurrency(dashboardSummary.totalBudget)}
+            {formatCurrency(dashboardSummary.totalBudget, currency)}
           </p>
         </div>
 
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <p className='text-sm font-medium text-text-muted'>Total Allocated</p>
           <p className='text-2xl font-semibold text-text-primary'>
-            {formatCurrency(dashboardSummary.totalAllocated)}
+            {formatCurrency(dashboardSummary.totalAllocated, currency)}
           </p>
         </div>
 
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <p className='text-sm font-medium text-text-muted'>Total Spent</p>
           <p className='text-2xl font-semibold text-text-primary'>
-            {formatCurrency(dashboardSummary.totalSpent)}
+            {formatCurrency(dashboardSummary.totalSpent, currency)}
           </p>
         </div>
 
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <div className='flex items-center justify-between'>
             <p className='text-sm font-medium text-text-muted'>
-              Planned Savings This Month
+              Monthly Savings
             </p>
             <button
               onClick={onEditSavingsAllocation}
@@ -72,7 +74,7 @@ const BudgetSummary = ({
             </button>
           </div>
           <p className='text-2xl font-semibold text-green-600'>
-            {formatCurrency(dashboardSummary.plannedSavings)}
+            {formatCurrency(dashboardSummary.plannedSavings, currency)}
           </p>
         </div>
       </div>
@@ -87,7 +89,7 @@ const BudgetSummary = ({
               : 'text-text-primary'
           )}
         >
-          {formatCurrency(dashboardSummary.remainingBudget)}
+          {formatCurrency(dashboardSummary.remainingBudget, currency)}
         </p>
       </div>
 
@@ -98,6 +100,7 @@ const BudgetSummary = ({
         onDeleteCategory={onDeleteCategory}
         onEditAllocation={onEditCategoryAllocation}
         onAddExpense={onAddExpense}
+        currency={currency}
       />
     </>
   );

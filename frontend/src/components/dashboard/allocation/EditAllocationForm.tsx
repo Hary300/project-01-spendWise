@@ -12,6 +12,7 @@ interface EditAllocationFormProps {
   totalBudget: number;
   totalAllocated: number;
   currentAllocation: number;
+  currency: string;
 }
 
 const EditAllocationForm = ({
@@ -25,6 +26,7 @@ const EditAllocationForm = ({
   totalBudget,
   totalAllocated,
   currentAllocation,
+  currency,
 }: EditAllocationFormProps) => {
   const availableToAllocate =
     totalBudget - (totalAllocated - currentAllocation);
@@ -43,14 +45,14 @@ const EditAllocationForm = ({
         <div className='flex justify-between text-sm'>
           <span className='text-text-muted'>Total Budget</span>
           <span className='font-medium text-text-primary'>
-            {formatCurrency(totalBudget)}
+            {formatCurrency(totalBudget, currency)}
           </span>
         </div>
 
         <div className='flex justify-between text-sm'>
           <span className='text-text-muted'>Other Allocations</span>
           <span className='font-medium text-text-primary'>
-            {formatCurrency(totalAllocated - currentAllocation)}
+            {formatCurrency(totalAllocated - currentAllocation, currency)}
           </span>
         </div>
 
@@ -60,7 +62,7 @@ const EditAllocationForm = ({
               Maximum Allocation
             </span>
             <span className='text-2xl font-semibold text-primary'>
-              {formatCurrency(availableToAllocate)}
+              {formatCurrency(availableToAllocate, currency)}
             </span>
             <p className='text-xs text-text-muted'>
               Maximum amount you can allocate to {allocationName}.

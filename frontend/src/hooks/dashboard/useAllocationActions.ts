@@ -51,6 +51,7 @@ export const useAllocationActions = ({
         body: { amount: Number(value) },
       });
       await queryClient.invalidateQueries({ queryKey: ['summary', yearMonth] });
+      await queryClient.invalidateQueries({ queryKey: ['budgets'] });
       return true;
     } catch (error) {
       setErrorMessage(

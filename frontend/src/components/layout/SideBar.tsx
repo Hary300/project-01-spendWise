@@ -52,7 +52,7 @@ const SideBar = () => {
 
         <div className='flex flex-col gap-1'>
           <p className='text-2xl font-semibold text-green-600'>
-            {formatCurrency(totalSavings)}
+            {formatCurrency(totalSavings, user?.currency ?? 'IDR')}
           </p>
           <p className='text-xs text-text-muted'>Across all months</p>
         </div>

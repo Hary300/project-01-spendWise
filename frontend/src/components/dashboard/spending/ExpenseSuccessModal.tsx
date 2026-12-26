@@ -11,6 +11,7 @@ interface ExpenseSuccessModalProps {
   errorMessage: string;
   onOkay: () => void;
   onUndo: () => void;
+  currency: string;
 }
 const ExpenseSuccessModal = ({
   expense,
@@ -20,6 +21,7 @@ const ExpenseSuccessModal = ({
   errorMessage,
   onOkay,
   onUndo,
+  currency,
 }: ExpenseSuccessModalProps) => {
   return (
     <div className='flex w-full flex-col gap-6 rounded-2xl border border-border bg-surface p-6 shadow-xl'>
@@ -37,7 +39,7 @@ const ExpenseSuccessModal = ({
 
       <div className='text-center'>
         <p className='text-3xl font-bold text-text-primary'>
-          {formatCurrency(Number(expense.amount))}
+          {formatCurrency(Number(expense.amount), currency)}
         </p>
       </div>
 
@@ -57,7 +59,7 @@ const ExpenseSuccessModal = ({
         <div className='flex items-center justify-between'>
           <span className='text-sm text-text-muted'>Previous Spent</span>
           <span className='text-sm font-medium text-text-primary'>
-            {formatCurrency(previousSpent)}
+            {formatCurrency(previousSpent, currency)}
           </span>
         </div>
 
@@ -66,7 +68,7 @@ const ExpenseSuccessModal = ({
             Updated {categoryName} Spent
           </span>
           <span className='text-sm font-bold text-primary'>
-            {formatCurrency(previousSpent + Number(expense.amount))}
+            {formatCurrency(previousSpent + Number(expense.amount), currency)}
           </span>
         </div>
       </div>

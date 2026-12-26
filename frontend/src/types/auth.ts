@@ -2,6 +2,7 @@ export interface AuthUserLogin {
   id: number;
   username: string;
   email: string;
+  currency: string;
 }
 
 export type AuthUserRegister = AuthUserLogin;

@@ -21,6 +21,7 @@ import EditTotalBudgetForm from '../components/dashboard/budget/EditTotalBudget'
 import EditCategoryNameForm from '../components/dashboard/category/EditCategoryNameForm';
 import AllocationRequiredModal from '../components/dashboard/allocation/AllocationRequiredModal';
 import { AlertTriangle } from 'lucide-react';
+import { useAuth } from '../context/auth/useAuth';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -33,6 +34,8 @@ interface DashboardPageProps {
 }
 
 const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
+  const { user } = useAuth();
+
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [showCopyBudget, setShowCopyBudget] = useState(false);
   const [showEditTotalBudget, setShowEditTotalBudget] = useState(false);
@@ -450,6 +453,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
               onEditCategoryAllocation={handleShowEditAllocation}
               onEditSavingsAllocation={handleShowEditSavingsAllocation}
               onAddExpense={handleShowAddExpense}
+              currency={user?.currency ?? 'IDR'}
             />
             {categoryWithZeroAllocation && (
               <Modal onClose={handleCloseAllocationRequired}>
@@ -484,6 +488,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                   totalBudget={dashboardSummary.totalBudget}
                   totalAllocated={dashboardSummary.totalAllocated}
                   currentAllocation={allocationToEdit.amount}
+                  currency={user?.currency ?? 'IDR'}
                 />
               </Modal>
             )}
@@ -547,6 +552,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                   onUndo={handleUndoExpense}
                   isUndoPending={isDeleteExpensePending}
                   errorMessage={errorMessage}
+                  currency={user?.currency ?? 'IDR'}
                 />
               </Modal>
             )}

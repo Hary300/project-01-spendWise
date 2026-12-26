@@ -10,6 +10,7 @@ interface CategoryListProps {
   onDeleteCategory: (category: CategorySummary) => void;
   onEditAllocation: (category: CategorySummary) => void;
   onAddExpense: (category: CategorySummary) => void;
+  currency: string;
 }
 const CategoryList = ({
   categories,
@@ -18,6 +19,7 @@ const CategoryList = ({
   onDeleteCategory,
   onEditAllocation,
   onAddExpense,
+  currency,
 }: CategoryListProps) => {
   return (
     <>
@@ -84,7 +86,7 @@ const CategoryList = ({
                           Spent
                         </p>
                         <p className='text-lg font-semibold text-text-primary'>
-                          {formatCurrency(category.categorySpent)}
+                          {formatCurrency(category.categorySpent, currency)}
                         </p>
                       </div>
                     </div>
@@ -95,7 +97,7 @@ const CategoryList = ({
                           Allocation
                         </p>
                         <p className='text-lg font-semibold text-text-primary'>
-                          {formatCurrency(category.amount)}
+                          {formatCurrency(category.amount, currency)}
                         </p>
                       </div>
                     </div>
@@ -122,7 +124,7 @@ const CategoryList = ({
                       Remaining
                     </p>
                     <p className='text-lg font-semibold text-text-primary'>
-                      {formatCurrency(category.remaining)}
+                      {formatCurrency(category.remaining, currency)}
                     </p>
                   </div>
 

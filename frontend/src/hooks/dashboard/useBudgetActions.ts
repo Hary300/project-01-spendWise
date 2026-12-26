@@ -12,23 +12,6 @@ interface UseBudgetActionsOptions {
   setErrorMessage: (message: string) => void;
 }
 
-// const getAmountError = (value: string): string | null => {
-//   if (value.trim() === '') {
-//     return 'Please enter a total budget.';
-//   }
-
-//   const amount = Number(value);
-//   if (!Number.isFinite(amount)) {
-//     return 'Please enter a valid budget amount.';
-//   }
-
-//   if (amount <= 0) {
-//     return 'Budget must be greater than 0.';
-//   }
-
-//   return null;
-// };
-
 export const useBudgetActions = ({
   yearMonth,
   currentBudget,

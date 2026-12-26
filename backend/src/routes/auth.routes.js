@@ -15,7 +15,7 @@ router.get('/me', authenticateToken, async (req, res) => {
     const id = req.user.userId;
 
     const result = await pool.query(
-      'SELECT id, username, email FROM users WHERE id = $1',
+      'SELECT id, username, email, currency FROM users WHERE id = $1',
       [id]
     );
 
@@ -72,7 +72,7 @@ router.post('/register', async (req, res) => {
     const passwordHash = await argon2.hash(password);
 
     const result = await pool.query(
-      'INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email',
+      `INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, email, currency`,
       [cleanUsername, cleanEmail, passwordHash]
     );
 
@@ -87,6 +87,7 @@ router.post('/register', async (req, res) => {
         id: user.id,
         username: user.username,
         email: user.email,
+        currency: user.currency,
       },
     });
   } catch (error) {
@@ -123,7 +124,7 @@ router.post('/login', async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT id, username, email, password_hash FROM users WHERE email = $1',
+      'SELECT id, username, email, password_hash, currency FROM users WHERE email = $1',
       [cleanEmail]
     );
 
@@ -152,6 +153,7 @@ router.post('/login', async (req, res) => {
         id: user.id,
         username: user.username,
         email: user.email,
+        currency: user.currency,
       },
     });
   } catch (error) {
