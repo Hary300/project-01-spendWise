@@ -370,6 +370,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
 
   return (
     <div className='flex flex-col gap-6'>
+      <h1 className='text-xl font-semibold text-text-primary'>Dashboard</h1>
       {isDashboardSummaryLoading ? (
         <p>Loading...</p>
       ) : isAxiosError(dashboardSummaryError) &&

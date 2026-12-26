@@ -7,6 +7,7 @@ export interface AuthUserLogin {
 
 export type AuthUserRegister = AuthUserLogin;
 export type AuthCurrentUser = AuthUserLogin;
+export type EditCurrency = AuthUserLogin;
 
 export interface AuthResponse<T> {
   message: string;
@@ -14,4 +15,9 @@ export interface AuthResponse<T> {
   user: T;
 }
 
-export type AuthCurrentUserResponse<T> = Omit<AuthResponse<T>, 'token'>;
+export type AuthCurrentUserResponse = Omit<
+  AuthResponse<AuthCurrentUser>,
+  'token'
+>;
+
+export type EditCurrencyResponse = Omit<AuthResponse<EditCurrency>, 'token'>;

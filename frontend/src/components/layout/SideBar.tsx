@@ -5,6 +5,7 @@ import {
   Mail,
   LogOut,
   PiggyBank,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '../../context/auth/useAuth';
 import { useAllBudgets } from '../../hooks/budget/useAllBudgets';
@@ -39,6 +40,17 @@ const SideBar = () => {
         >
           <LayoutDashboard size={20} />
           Dashboard
+        </NavLink>
+        <NavLink
+          to='/settings'
+          className={({ isActive }) =>
+            isActive
+              ? 'flex items-center gap-3 rounded-lg bg-primary-soft px-3 py-2 font-medium text-primary'
+              : 'flex items-center gap-3 rounded-lg px-3 py-2 text-text-muted transition-colors hover:bg-primary-soft hover:text-primary'
+          }
+        >
+          <Settings size={20} />
+          Settings
         </NavLink>
       </nav>
 

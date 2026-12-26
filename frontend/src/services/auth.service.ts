@@ -5,6 +5,7 @@ import {
   type AuthResponse,
   type AuthUserLogin,
   type AuthUserRegister,
+  type EditCurrencyResponse,
 } from '../types/auth';
 import { setToken } from './token.service';
 
@@ -49,7 +50,20 @@ export const register = async ({
 };
 
 export const getCurrentUser = async (): Promise<AuthCurrentUser> => {
-  const response =
-    await api.get<AuthCurrentUserResponse<AuthCurrentUser>>('/auth/me');
+  const response = await api.get<AuthCurrentUserResponse>('/auth/me');
   return response.data.user;
+};
+
+export interface EditCurrencyBody {
+  currency: string;
+}
+
+export const editCurrency = async (
+  body: EditCurrencyBody
+): Promise<EditCurrencyResponse> => {
+  const response = await api.patch<EditCurrencyResponse>(
+    '/auth/currency',
+    body
+  );
+  return response.data;
 };

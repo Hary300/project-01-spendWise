@@ -6,6 +6,7 @@ import RegisterPage from './pages/auth/RegisterPage';
 import GuestRoute from './components/auth/GuestRoute';
 import MainLayout from './components/layout/MainLayout';
 import { useDashboardMonth } from './hooks/dashboard/useDashboardMonth';
+import SettingPage from './pages/SettingPage';
 
 function App() {
   const { yearMonth, formattedMonth, goToNextMonth, goToPreviousMonth } =
@@ -23,6 +24,20 @@ function App() {
                 goToPreviousMonth={goToPreviousMonth}
               >
                 <DashboardPage yearMonth={yearMonth} />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/settings'
+          element={
+            <ProtectedRoute>
+              <MainLayout
+                formattedMonth={formattedMonth}
+                goToNextMonth={goToNextMonth}
+                goToPreviousMonth={goToPreviousMonth}
+              >
+                <SettingPage />
               </MainLayout>
             </ProtectedRoute>
           }

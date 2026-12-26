@@ -6,6 +6,8 @@ import authenticateToken from './../middleware/auth.middleware.js';
 
 const router = express.Router();
 
+const supportedCurrencies = ['IDR', 'USD', 'EUR', 'JPY', 'MYR', 'SGD'];
+
 const generateToken = (userId) => {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '1h' });
 };
@@ -158,6 +160,42 @@ router.post('/login', async (req, res) => {
     });
   } catch (error) {
     console.error('Failed to login:', error);
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
+
+router.patch('/currency', authenticateToken, async (req, res) => {
+  try {
+    const { currency } = req.body;
+
+    if (!supportedCurrencies.includes(currency)) {
+      return res.status(400).json({
+        message: 'Unsupported currency',
+      });
+    }
+
+    const result = await pool.query(
+      'UPDATE users SET currency = $1 WHERE id = $2 RETURNING id, username, email, currency',
+      [currency, req.user.userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: 'User not found',
+      });
+    }
+
+    const user = result.rows[0];
+
+    return res.status(200).json({
+      message: 'Currency edited successfully',
+      user,
+    });
+  } catch (error) {
+    console.error('Error editing currency:', error);
 
     return res.status(500).json({
       message: 'Internal server error',
