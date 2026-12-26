@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../../context/auth/useAuth';
 import { useAllBudgets } from '../../hooks/budget/useAllBudgets';
 import { formatCurrency } from '../../utils/formatCurrency';
+import spendWiseLogo from '../../assets/spendWise.svg';
 
 const SideBar = () => {
   const { user, logout } = useAuth();
@@ -25,9 +26,11 @@ const SideBar = () => {
 
   return (
     <aside className='fixed inset-y-0 left-0 flex flex-col gap-8 w-62.5 border-r border-border bg-surface p-6'>
-      <div>
-        <h1 className='text-xl font-bold text-primary'>SpendWise</h1>
+      <div className='flex items-center gap-2'>
+        <img src={spendWiseLogo} alt='SpendWise' className='h-9 w-auto' />
+        <span className='text-xl font-bold text-primary'>SpendWise</span>
       </div>
+
       <nav className='flex flex-col gap-2'>
         <NavLink
           to='/'

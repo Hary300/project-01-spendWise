@@ -8,7 +8,7 @@ import { useAuth } from '../../context/auth/useAuth';
 import { Link, useNavigate } from 'react-router';
 import { useState } from 'react';
 import { isAxiosError } from 'axios';
-import spendWiseLogo from '../../assets/spendwiseLogo.svg';
+import spendWiseLogo from '../../assets/spendWise.svg';
 
 const LoginPage = () => {
   const {
@@ -43,7 +43,7 @@ const LoginPage = () => {
     <div className='flex min-h-screen items-center justify-center bg-background px-4 py-8'>
       <div className='flex w-full max-w-md flex-col gap-8 rounded-2xl border border-border bg-surface p-8 shadow-sm'>
         <div className='flex items-center gap-2'>
-          <img src={spendWiseLogo} alt='SpendWise' className='h-10 w-auto' />
+          <img src={spendWiseLogo} alt='SpendWise' className='h-9 w-auto' />
           <span className='text-xl font-bold text-primary'>SpendWise</span>
         </div>
 
