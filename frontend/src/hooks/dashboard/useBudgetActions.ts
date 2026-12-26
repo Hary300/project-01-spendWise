@@ -4,7 +4,7 @@ import { useCopyBudget } from '../budget/useCopyBudget';
 import { useEditBudget } from '../budget/useEditBudget';
 import type { BudgetItem } from '../../types/budget';
 import { getDashboardActionErrorMessage } from './dashboardActionUtils';
-import { getAmountError } from '../../lib/amountValidation';
+import { getAmountError } from '../../utils/amountValidation';
 
 interface UseBudgetActionsOptions {
   yearMonth: string;

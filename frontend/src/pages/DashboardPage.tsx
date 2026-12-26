@@ -19,6 +19,7 @@ import ExpenseSuccessModal from '../components/dashboard/spending/ExpenseSuccess
 import Modal from '../components/dashboard/Modal';
 import EditTotalBudgetForm from '../components/dashboard/budget/EditTotalBudget';
 import EditCategoryNameForm from '../components/dashboard/category/EditCategoryNameForm';
+import AllocationRequiredModal from '../components/dashboard/allocation/AllocationRequiredModal';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -74,6 +75,8 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     previousSpent: number;
     allocationId: number;
   } | null>(null);
+  const [categoryWithZeroAllocation, setCategoryWithZeroAllocation] =
+    useState<CategorySummary | null>(null);
 
   const { data: allBudgetsResponse } = useAllBudgets();
   const {
@@ -281,6 +284,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   const handleShowEditSavingsAllocation = () => {
     setErrorMessage('');
     if (!dashboardSummary) return;
+
     setAllocationToEdit({
       allocationId: dashboardSummary.savingsAllocationId,
       allocationName: 'Savings',
@@ -293,7 +297,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   const handleShowAddExpense = (category: CategorySummary) => {
     setErrorMessage('');
     if (category.amount === 0) {
-      setErrorMessage('Please set an allocation amount first.');
+      setCategoryWithZeroAllocation(category);
       return;
     }
     setCategoryToAddExpense(category);
@@ -347,6 +351,17 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     if (isSuccessToDelete) {
       setExpenseSuccessData(null);
     }
+  };
+
+  const handleCloseAllocationRequired = () => {
+    setCategoryWithZeroAllocation(null);
+  };
+
+  const handleSetAllocation = () => {
+    if (!categoryWithZeroAllocation) return;
+
+    handleShowEditAllocation(categoryWithZeroAllocation);
+    handleCloseAllocationRequired();
   };
 
   return (
@@ -417,8 +432,14 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
               onEditSavingsAllocation={handleShowEditSavingsAllocation}
               onAddExpense={handleShowAddExpense}
             />
-            {errorMessage && (
-              <p className='text-sm text-red-500'>{errorMessage}</p>
+            {categoryWithZeroAllocation && (
+              <Modal onClose={handleCloseAllocationRequired}>
+                <AllocationRequiredModal
+                  categoryName={categoryWithZeroAllocation.categoryName}
+                  onCancel={handleCloseAllocationRequired}
+                  onSetAllocation={handleSetAllocation}
+                />
+              </Modal>
             )}
             {showEditTotalBudget && (
               <Modal onClose={handleCancelEditTotalBudget}>

@@ -1,5 +1,6 @@
 import { CheckCircle2 } from 'lucide-react';
 import type { AddExpense } from '../../../types/spending';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 interface ExpenseSuccessModalProps {
   expense: AddExpense;
@@ -19,11 +20,6 @@ const ExpenseSuccessModal = ({
   onOkay,
   onUndo,
 }: ExpenseSuccessModalProps) => {
-  const currencyFormatter = Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  });
   return (
     <div className='flex w-full flex-col gap-6 rounded-2xl border border-border bg-surface p-6 shadow-xl'>
       <div className='flex flex-col items-center gap-3 text-center'>
@@ -40,7 +36,7 @@ const ExpenseSuccessModal = ({
 
       <div className='text-center'>
         <p className='text-3xl font-bold text-text-primary'>
-          {currencyFormatter.format(Number(expense.amount))}
+          {formatCurrency(Number(expense.amount))}
         </p>
       </div>
 
@@ -60,7 +56,7 @@ const ExpenseSuccessModal = ({
         <div className='flex items-center justify-between'>
           <span className='text-sm text-text-muted'>Previous Spent</span>
           <span className='text-sm font-medium text-text-primary'>
-            {currencyFormatter.format(previousSpent)}
+            {formatCurrency(previousSpent)}
           </span>
         </div>
 
@@ -69,7 +65,7 @@ const ExpenseSuccessModal = ({
             Updated {categoryName} Spent
           </span>
           <span className='text-sm font-bold text-primary'>
-            {currencyFormatter.format(previousSpent + Number(expense.amount))}
+            {formatCurrency(previousSpent + Number(expense.amount))}
           </span>
         </div>
       </div>
