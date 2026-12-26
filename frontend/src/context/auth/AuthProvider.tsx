@@ -17,8 +17,9 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   const user = data ?? null;
   const isAuthenticated = user !== null;
 
-  const { mutateAsync: loginMutation } = useLogin();
-  const { mutateAsync: registerMutation } = useRegister();
+  const { mutateAsync: loginMutation, isPending: isLoginPending } = useLogin();
+  const { mutateAsync: registerMutation, isPending: isRegisterPending } =
+    useRegister();
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -76,6 +77,8 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
         register,
         logout,
         isLoading,
+        isLoginPending,
+        isRegisterPending,
       }}
     >
       {children}

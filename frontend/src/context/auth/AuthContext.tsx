@@ -14,6 +14,8 @@ interface AuthContextType {
     password: string
   ) => Promise<void>;
   logout: () => void;
+  isLoginPending: boolean;
+  isRegisterPending: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
