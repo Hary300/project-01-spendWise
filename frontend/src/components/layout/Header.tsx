@@ -13,7 +13,7 @@ const Header = ({
 }: HeaderProps) => {
   const { theme, toggleTheme } = useTheme();
   return (
-    <header className='flex h-18 items-center justify-between px-8 bg-surface border-b border-border'>
+    <header className='sticky top-0 flex h-18 items-center justify-between border-b border-border bg-surface px-8'>
       <div className='flex w-60 shrink-0 items-center justify-between'>
         <div className='w-44'>
           <h2 className='text-lg font-semibold text-text-primary'>

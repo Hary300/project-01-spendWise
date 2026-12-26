@@ -1,4 +1,5 @@
 import type { SubmitEventHandler } from 'react';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 interface EditAllocationFormProps {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
@@ -8,6 +9,9 @@ interface EditAllocationFormProps {
   isPending: boolean;
   allocationName: string;
   errorMessage: string;
+  totalBudget: number;
+  totalAllocated: number;
+  currentAllocation: number;
 }
 
 const EditAllocationForm = ({
@@ -18,7 +22,12 @@ const EditAllocationForm = ({
   isPending,
   allocationName,
   errorMessage,
+  totalBudget,
+  totalAllocated,
+  currentAllocation,
 }: EditAllocationFormProps) => {
+  const availableToAllocate =
+    totalBudget - (totalAllocated - currentAllocation);
   return (
     <div className='flex w-full flex-col gap-6 rounded-2xl border border-border bg-surface p-6 shadow-xl'>
       <div className='flex flex-col gap-1'>
@@ -30,13 +39,43 @@ const EditAllocationForm = ({
         </p>
       </div>
 
+      <div className='flex flex-col gap-3 rounded-xl border border-border bg-background p-4'>
+        <div className='flex justify-between text-sm'>
+          <span className='text-text-muted'>Total Budget</span>
+          <span className='font-medium text-text-primary'>
+            {formatCurrency(totalBudget)}
+          </span>
+        </div>
+
+        <div className='flex justify-between text-sm'>
+          <span className='text-text-muted'>Other Allocations</span>
+          <span className='font-medium text-text-primary'>
+            {formatCurrency(totalAllocated - currentAllocation)}
+          </span>
+        </div>
+
+        <div className='border-t border-border pt-3'>
+          <div className='flex flex-col gap-1'>
+            <span className='text-xs font-medium uppercase tracking-wide text-text-muted'>
+              Maximum Allocation
+            </span>
+            <span className='text-2xl font-semibold text-primary'>
+              {formatCurrency(availableToAllocate)}
+            </span>
+            <p className='text-xs text-text-muted'>
+              Maximum amount you can allocate to {allocationName}.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <form onSubmit={onSubmit} className='flex flex-col gap-5'>
         <div className='flex flex-col gap-2'>
           <label
             htmlFor='amount'
             className='text-sm font-medium text-text-primary'
           >
-            Amount
+            New Allocation Amount
           </label>
           <input
             type='number'

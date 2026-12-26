@@ -20,6 +20,7 @@ import Modal from '../components/dashboard/Modal';
 import EditTotalBudgetForm from '../components/dashboard/budget/EditTotalBudget';
 import EditCategoryNameForm from '../components/dashboard/category/EditCategoryNameForm';
 import AllocationRequiredModal from '../components/dashboard/allocation/AllocationRequiredModal';
+import { AlertTriangle } from 'lucide-react';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -422,6 +423,24 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
       ) : (
         dashboardSummary && (
           <>
+            {isOverAllocated && (
+              <div className='flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4'>
+                <AlertTriangle className='mt-0.5 h-5 w-5 shrink-0 text-amber-500' />
+                <p className='text-sm text-text-primary'>
+                  Your total allocations exceed your monthly budget. Please
+                  adjust your allocations.
+                </p>
+              </div>
+            )}
+            {isOverSpent && (
+              <div className='flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4'>
+                <AlertTriangle className='mt-0.5 h-5 w-5 shrink-0 text-amber-500' />
+                <p className='text-sm text-text-primary'>
+                  Your total spending exceeds your monthly budget. You have
+                  overspent your budget.
+                </p>
+              </div>
+            )}
             <BudgetSummary
               dashboardSummary={dashboardSummary}
               onEditTotalBudget={handleShowEditTotalBudget}
@@ -452,6 +471,22 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 />
               </Modal>
             )}
+            {showEditAllocation && allocationToEdit && (
+              <Modal onClose={handleCancelEditAllocation}>
+                <EditAllocationForm
+                  onSubmit={handleEditAllocation}
+                  onCancel={handleCancelEditAllocation}
+                  currentAmount={allocationAmount}
+                  onEditAllocationChange={setAllocationAmount}
+                  isPending={isEditAllocationPending}
+                  allocationName={allocationToEdit.allocationName}
+                  errorMessage={errorMessage}
+                  totalBudget={dashboardSummary.totalBudget}
+                  totalAllocated={dashboardSummary.totalAllocated}
+                  currentAllocation={allocationToEdit.amount}
+                />
+              </Modal>
+            )}
             {showCreateCategory && (
               <Modal onClose={handleCancelCreateCategory}>
                 <CreateCategoryForm
@@ -472,19 +507,6 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                   onEditCategoryNameChange={setEditCategoryName}
                   onCancel={handleCancelEditCategoryName}
                   isPending={isEditCategoryPending}
-                  errorMessage={errorMessage}
-                />
-              </Modal>
-            )}
-            {showEditAllocation && allocationToEdit && (
-              <Modal onClose={handleCancelEditAllocation}>
-                <EditAllocationForm
-                  onSubmit={handleEditAllocation}
-                  onCancel={handleCancelEditAllocation}
-                  currentAmount={allocationAmount}
-                  onEditAllocationChange={setAllocationAmount}
-                  isPending={isEditAllocationPending}
-                  allocationName={allocationToEdit.allocationName}
                   errorMessage={errorMessage}
                 />
               </Modal>
@@ -527,19 +549,6 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                   errorMessage={errorMessage}
                 />
               </Modal>
-            )}
-
-            {isOverAllocated && (
-              <p>
-                Your total allocations exceed your monthly budget. Please adjust
-                your allocations.
-              </p>
-            )}
-            {isOverSpent && (
-              <p>
-                Your total spending exceeds your monthly budget. You have
-                overspent your budget.
-              </p>
             )}
           </>
         )

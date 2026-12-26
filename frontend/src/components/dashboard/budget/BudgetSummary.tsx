@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react';
 import type { CategorySummary, DashboardSummary } from '../../../types/budget';
 import CategoryList from '../category/CategoryList';
 import { cn } from '../../../lib/utils';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 interface BudgetSummaryProps {
   dashboardSummary: DashboardSummary;
@@ -39,21 +40,21 @@ const BudgetSummary = ({
             </button>
           </div>
           <p className='text-2xl font-semibold text-text-primary'>
-            {dashboardSummary.totalBudget}
+            {formatCurrency(dashboardSummary.totalBudget)}
           </p>
         </div>
 
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <p className='text-sm font-medium text-text-muted'>Total Allocated</p>
           <p className='text-2xl font-semibold text-text-primary'>
-            {dashboardSummary.totalAllocated}
+            {formatCurrency(dashboardSummary.totalAllocated)}
           </p>
         </div>
 
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <p className='text-sm font-medium text-text-muted'>Total Spent</p>
           <p className='text-2xl font-semibold text-text-primary'>
-            {dashboardSummary.totalSpent}
+            {formatCurrency(dashboardSummary.totalSpent)}
           </p>
         </div>
 
@@ -70,8 +71,8 @@ const BudgetSummary = ({
               Edit
             </button>
           </div>
-          <p className='text-2xl font-semibold text-text-primary'>
-            {dashboardSummary.plannedSavings}
+          <p className='text-2xl font-semibold text-green-600'>
+            {formatCurrency(dashboardSummary.plannedSavings)}
           </p>
         </div>
       </div>
@@ -86,7 +87,7 @@ const BudgetSummary = ({
               : 'text-text-primary'
           )}
         >
-          {dashboardSummary.remainingBudget}
+          {formatCurrency(dashboardSummary.remainingBudget)}
         </p>
       </div>
 

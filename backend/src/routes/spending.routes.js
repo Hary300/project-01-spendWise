@@ -77,7 +77,7 @@ router.post(
       }
 
       const result = await pool.query(
-        'INSERT INTO spending (allocation_id, amount, spending_date) VALUES ($1, $2, $3) RETURNING *',
+        `INSERT INTO spending (allocation_id, amount, spending_date) VALUES ($1, $2, $3) RETURNING id, allocation_id, amount, TO_CHAR(spending_date, 'YYYY-MM-DD') AS spending_date, created_at`,
         [allocationId, amount, spendingDate]
       );
 

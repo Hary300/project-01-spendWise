@@ -1,6 +1,7 @@
 import { Tags, Trash2 } from 'lucide-react';
 import type { CategorySummary } from '../../../types/budget';
 import { cn } from '../../../lib/utils';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 interface CategoryListProps {
   categories: CategorySummary[];
@@ -83,7 +84,7 @@ const CategoryList = ({
                           Spent
                         </p>
                         <p className='text-lg font-semibold text-text-primary'>
-                          {category.categorySpent}
+                          {formatCurrency(category.categorySpent)}
                         </p>
                       </div>
                     </div>
@@ -94,7 +95,7 @@ const CategoryList = ({
                           Allocation
                         </p>
                         <p className='text-lg font-semibold text-text-primary'>
-                          {category.amount}
+                          {formatCurrency(category.amount)}
                         </p>
                       </div>
                     </div>
@@ -121,7 +122,7 @@ const CategoryList = ({
                       Remaining
                     </p>
                     <p className='text-lg font-semibold text-text-primary'>
-                      {category.remaining}
+                      {formatCurrency(category.remaining)}
                     </p>
                   </div>
 

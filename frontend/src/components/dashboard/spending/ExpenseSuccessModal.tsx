@@ -1,6 +1,7 @@
 import { CheckCircle2 } from 'lucide-react';
 import type { AddExpense } from '../../../types/spending';
 import { formatCurrency } from '../../../utils/formatCurrency';
+import { formatDate } from '../../../utils/formatDate';
 
 interface ExpenseSuccessModalProps {
   expense: AddExpense;
@@ -49,7 +50,7 @@ const ExpenseSuccessModal = ({
         <div className='flex items-center justify-between'>
           <span className='text-sm text-text-muted'>Date</span>
           <span className='font-medium text-text-primary'>
-            {expense.spending_date}
+            {formatDate(expense.spending_date)}
           </span>
         </div>
 
