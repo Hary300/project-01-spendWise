@@ -43,6 +43,7 @@ export type BudgetItem = NewMonthlyBudget;
 export interface AllBudgetsResponse {
   message: string;
   allBudgets: BudgetItem[];
+  totalSavings: number;
 }
 
 export interface EditBudget extends NewMonthlyBudget {

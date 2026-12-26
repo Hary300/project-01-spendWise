@@ -61,7 +61,7 @@ const BudgetSummary = ({
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <div className='flex items-center justify-between'>
             <p className='text-sm font-medium text-text-muted'>
-              Planned Savings
+              Planned Savings This Month
             </p>
             <button
               onClick={onEditSavingsAllocation}

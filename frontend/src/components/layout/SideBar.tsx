@@ -1,6 +1,14 @@
 import { NavLink, useNavigate } from 'react-router';
-import { LayoutDashboard, UserRound, Mail, LogOut } from 'lucide-react';
+import {
+  LayoutDashboard,
+  UserRound,
+  Mail,
+  LogOut,
+  PiggyBank,
+} from 'lucide-react';
 import { useAuth } from '../../context/auth/useAuth';
+import { useAllBudgets } from '../../hooks/budget/useAllBudgets';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const SideBar = () => {
   const { user, logout } = useAuth();
@@ -9,6 +17,10 @@ const SideBar = () => {
     logout();
     navigate('/login');
   };
+
+  const { data: budgetData } = useAllBudgets();
+
+  const totalSavings = budgetData?.totalSavings ?? 0;
 
   return (
     <aside className='fixed inset-y-0 left-0 flex flex-col gap-8 w-62.5 border-r border-border bg-surface p-6'>
@@ -29,6 +41,23 @@ const SideBar = () => {
           Dashboard
         </NavLink>
       </nav>
+
+      <div className='flex flex-col gap-3 rounded-xl border border-border bg-background p-4'>
+        <div className='flex items-center gap-2'>
+          <PiggyBank size={18} className='text-primary' />
+          <span className='text-xs font-semibold text-text-primary'>
+            Your Savings So Far
+          </span>
+        </div>
+
+        <div className='flex flex-col gap-1'>
+          <p className='text-2xl font-semibold text-green-600'>
+            {formatCurrency(totalSavings)}
+          </p>
+          <p className='text-xs text-text-muted'>Across all months</p>
+        </div>
+      </div>
+
       <div className='mt-auto border-t border-border pt-4'>
         <div className='flex flex-col gap-2'>
           <div className='flex items-center gap-2'>

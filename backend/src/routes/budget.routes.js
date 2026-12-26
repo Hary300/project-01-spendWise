@@ -222,15 +222,34 @@ router.post('/:budgetId/copy', authenticateToken, async (req, res) => {
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT id, TO_CHAR(month, 'YYYY-MM-DD') AS month, total_budget FROM monthly_budgets WHERE user_id = $1 ORDER BY month DESC`,
+      `SELECT 
+        id, 
+        TO_CHAR(month, 'YYYY-MM-DD') AS month, 
+        total_budget, 
+        (
+          SELECT COALESCE(SUM(budget_allocations.amount), 0)
+          FROM budget_allocations
+          JOIN monthly_budgets AS savings_budget
+          ON budget_allocations.monthly_budget_id = savings_budget.id
+          WHERE savings_budget.user_id = $1
+          AND budget_allocations.allocation_type = 'savings'
+        ) AS total_savings
+      FROM monthly_budgets 
+      WHERE user_id = $1 
+      ORDER BY month DESC`,
       [req.user.userId]
     );
 
-    const allBudgets = result.rows;
+    const allBudgets = result.rows.map(
+      ({ total_savings, ...budget }) => budget
+    );
+
+    const totalSavings = Number(result.rows[0].total_savings ?? 0);
 
     return res.status(200).json({
       message: 'all budgets retrieved successfully',
       allBudgets,
+      totalSavings,
     });
   } catch (error) {
     console.error('Failed to fetch all budgets:', error);
