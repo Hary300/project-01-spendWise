@@ -6,7 +6,6 @@ import CreateBudgetForm from '../components/dashboard/budget/CreateBudgetForm';
 import EditAllocationForm from '../components/dashboard/allocation/EditAllocationForm';
 import CreateCategoryForm from '../components/dashboard/category/CreateCategoryForm';
 import DeleteCategoryConfirmation from '../components/dashboard/category/DeleteCategoryConfirmation';
-import EditCategoryForm from '../components/dashboard/category/EditCategoryForm';
 import { useAllBudgets } from '../hooks/budget/useAllBudgets';
 import { useSummary } from '../hooks/budget/useSummary';
 import { useAllocationActions } from '../hooks/dashboard/useAllocationActions';
@@ -19,6 +18,7 @@ import type { AddExpense } from '../types/spending';
 import ExpenseSuccessModal from '../components/dashboard/spending/ExpenseSuccessModal';
 import Modal from '../components/dashboard/Modal';
 import EditTotalBudgetForm from '../components/dashboard/budget/EditTotalBudget';
+import EditCategoryNameForm from '../components/dashboard/category/EditCategoryNameForm';
 
 interface AllocationToEdit {
   allocationId: number;
@@ -33,10 +33,10 @@ interface DashboardPageProps {
 const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   const [showCreateBudget, setShowCreateBudget] = useState(false);
   const [showCopyBudget, setShowCopyBudget] = useState(false);
-  const [showEditBudget, setShowEditBudget] = useState(false);
+  const [showEditTotalBudget, setShowEditTotalBudget] = useState(false);
 
   const [showCreateCategory, setShowCreateCategory] = useState(false);
-  const [showEditCategory, setShowEditCategory] = useState(false);
+  const [showEditCategoryName, setShowEditCategoryName] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
   const [showEditAllocation, setShowEditAllocation] = useState(false);
@@ -158,25 +158,25 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     setErrorMessage('');
   };
 
-  const handleShowEditBudget = () => {
+  const handleShowEditTotalBudget = () => {
     setErrorMessage('');
     if (!currentBudget) return;
-    setShowEditBudget(true);
+    setShowEditTotalBudget(true);
     setTotalBudget(currentBudget.total_budget);
   };
 
-  const handleEditBudget: SubmitEventHandler<HTMLFormElement> = async (
+  const handleEditTotalBudget: SubmitEventHandler<HTMLFormElement> = async (
     event
   ) => {
     event.preventDefault();
     if (await editBudget(totalBudget)) {
-      setShowEditBudget(false);
+      setShowEditTotalBudget(false);
       setTotalBudget('');
     }
   };
 
-  const handleCancelEditBudget = () => {
-    setShowEditBudget(false);
+  const handleCancelEditTotalBudget = () => {
+    setShowEditTotalBudget(false);
     setTotalBudget('');
     setErrorMessage('');
   };
@@ -202,27 +202,27 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     setErrorMessage('');
   };
 
-  const handleShowEditCategory = (category: CategorySummary) => {
+  const handleShowEditCategoryName = (category: CategorySummary) => {
     setErrorMessage('');
     setCategoryToEdit(category);
     setEditCategoryName(category.categoryName);
-    setShowEditCategory(true);
+    setShowEditCategoryName(true);
   };
 
-  const handleEditCategory: SubmitEventHandler<HTMLFormElement> = async (
+  const handleEditCategoryName: SubmitEventHandler<HTMLFormElement> = async (
     event
   ) => {
     event.preventDefault();
     if (!categoryToEdit) return;
     if (await editCategory(categoryToEdit.id, editCategoryName)) {
       setEditCategoryName('');
-      setShowEditCategory(false);
+      setShowEditCategoryName(false);
       setCategoryToEdit(null);
     }
   };
 
-  const handleCancelEditCategory = () => {
-    setShowEditCategory(false);
+  const handleCancelEditCategoryName = () => {
+    setShowEditCategoryName(false);
     setEditCategoryName('');
     setCategoryToEdit(null);
     setErrorMessage('');
@@ -409,9 +409,9 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
           <>
             <BudgetSummary
               dashboardSummary={dashboardSummary}
-              onEditTotalBudget={handleShowEditBudget}
+              onEditTotalBudget={handleShowEditTotalBudget}
               onAddCategory={handleShowCreateCategory}
-              onEditCategory={handleShowEditCategory}
+              onEditCategory={handleShowEditCategoryName}
               onDeleteCategory={handleShowDeleteCategory}
               onEditCategoryAllocation={handleShowEditAllocation}
               onEditSavingsAllocation={handleShowEditSavingsAllocation}
@@ -420,14 +420,16 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
             {errorMessage && (
               <p className='text-sm text-red-500'>{errorMessage}</p>
             )}
-            {showEditBudget && (
-              <EditTotalBudgetForm
-                onSubmit={handleEditBudget}
-                totalBudget={totalBudget}
-                onTotalBudgetChange={setTotalBudget}
-                onCancel={handleCancelEditBudget}
-                isEditPending={isEditPending}
-              />
+            {showEditTotalBudget && (
+              <Modal onClose={handleCancelEditTotalBudget}>
+                <EditTotalBudgetForm
+                  onSubmit={handleEditTotalBudget}
+                  totalBudget={totalBudget}
+                  onTotalBudgetChange={setTotalBudget}
+                  onCancel={handleCancelEditTotalBudget}
+                  isEditPending={isEditPending}
+                />
+              </Modal>
             )}
             {showCreateCategory && (
               <Modal onClose={handleCancelCreateCategory}>
@@ -441,59 +443,69 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 />
               </Modal>
             )}
-            {showEditCategory && (
-              <EditCategoryForm
-                onSubmit={handleEditCategory}
-                currentName={editCategoryName}
-                onEditCategoryNameChange={setEditCategoryName}
-                onCancel={handleCancelEditCategory}
-                isPending={isEditCategoryPending}
-                errorMessage={errorMessage}
-              />
-            )}
-            {showDeleteConfirmation && categoryToDelete && (
-              <DeleteCategoryConfirmation
-                onConfirm={handleDeleteCategory}
-                categoryName={categoryToDelete.categoryName}
-                onCancel={handleCancelDeleteCategory}
-                isPending={isDeleteCategoryPending}
-                errorMessage={errorMessage}
-              />
+            {showEditCategoryName && (
+              <Modal onClose={handleCancelEditCategoryName}>
+                <EditCategoryNameForm
+                  onSubmit={handleEditCategoryName}
+                  currentName={editCategoryName}
+                  onEditCategoryNameChange={setEditCategoryName}
+                  onCancel={handleCancelEditCategoryName}
+                  isPending={isEditCategoryPending}
+                  errorMessage={errorMessage}
+                />
+              </Modal>
             )}
             {showEditAllocation && allocationToEdit && (
-              <EditAllocationForm
-                onSubmit={handleEditAllocation}
-                onCancel={handleCancelEditAllocation}
-                currentAmount={allocationAmount}
-                onEditAllocationChange={setAllocationAmount}
-                isPending={isEditAllocationPending}
-                allocationName={allocationToEdit.allocationName}
-                errorMessage={errorMessage}
-              />
+              <Modal onClose={handleCancelEditAllocation}>
+                <EditAllocationForm
+                  onSubmit={handleEditAllocation}
+                  onCancel={handleCancelEditAllocation}
+                  currentAmount={allocationAmount}
+                  onEditAllocationChange={setAllocationAmount}
+                  isPending={isEditAllocationPending}
+                  allocationName={allocationToEdit.allocationName}
+                  errorMessage={errorMessage}
+                />
+              </Modal>
+            )}
+            {showDeleteConfirmation && categoryToDelete && (
+              <Modal onClose={handleCancelDeleteCategory}>
+                <DeleteCategoryConfirmation
+                  onConfirm={handleDeleteCategory}
+                  categoryName={categoryToDelete.categoryName}
+                  onCancel={handleCancelDeleteCategory}
+                  isPending={isDeleteCategoryPending}
+                  errorMessage={errorMessage}
+                />
+              </Modal>
             )}
             {showAddExpense && categoryToAddExpense && (
-              <AddExpenseForm
-                onSubmit={handleAddExpense}
-                categoryName={categoryToAddExpense.categoryName}
-                amount={expenseAmount}
-                onAmountChange={setExpenseAmount}
-                errorMessage={errorMessage}
-                isPending={isAddExpensePending}
-                onCancel={handleCancelAddExpense}
-                spendingDate={spendingDate}
-                onSpendingDateChange={setSpendingDate}
-              />
+              <Modal onClose={handleCancelAddExpense}>
+                <AddExpenseForm
+                  onSubmit={handleAddExpense}
+                  categoryName={categoryToAddExpense.categoryName}
+                  amount={expenseAmount}
+                  onAmountChange={setExpenseAmount}
+                  errorMessage={errorMessage}
+                  isPending={isAddExpensePending}
+                  onCancel={handleCancelAddExpense}
+                  spendingDate={spendingDate}
+                  onSpendingDateChange={setSpendingDate}
+                />
+              </Modal>
             )}
             {expenseSuccessData && (
-              <ExpenseSuccessModal
-                expense={expenseSuccessData.expense}
-                categoryName={expenseSuccessData.categoryName}
-                previousSpent={expenseSuccessData.previousSpent}
-                onOkay={() => setExpenseSuccessData(null)}
-                onUndo={handleUndoExpense}
-                isUndoPending={isDeleteExpensePending}
-                errorMessage={errorMessage}
-              />
+              <Modal onClose={() => setExpenseSuccessData(null)}>
+                <ExpenseSuccessModal
+                  expense={expenseSuccessData.expense}
+                  categoryName={expenseSuccessData.categoryName}
+                  previousSpent={expenseSuccessData.previousSpent}
+                  onOkay={() => setExpenseSuccessData(null)}
+                  onUndo={handleUndoExpense}
+                  isUndoPending={isDeleteExpensePending}
+                  errorMessage={errorMessage}
+                />
+              </Modal>
             )}
 
             {isOverAllocated && (
