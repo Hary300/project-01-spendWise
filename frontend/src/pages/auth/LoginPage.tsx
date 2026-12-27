@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router';
 import { useState } from 'react';
 import { isAxiosError } from 'axios';
 import spendWiseLogo from '../../assets/spendWise.svg';
+import ThemeToggle from '../../components/ThemeToggle';
 
 const LoginPage = () => {
   const {
@@ -22,7 +23,7 @@ const LoginPage = () => {
     },
     resolver: zodResolver(loginSchema),
   });
-  const { login, isLoginPending } = useAuth();
+  const { login: loginMutation, isLoginPending } = useAuth();
   const navigate = useNavigate();
 
   const [errorMessage, setErrorMessage] = useState('');
@@ -31,7 +32,7 @@ const LoginPage = () => {
   const onSubmit = async (data: LoginFormData) => {
     setErrorMessage('');
     try {
-      await login(data.email, data.password);
+      await loginMutation(data.email, data.password);
       navigate('/dashboard');
     } catch (error) {
       if (isAxiosError<{ message: string }>(error)) {
@@ -40,7 +41,10 @@ const LoginPage = () => {
     }
   };
   return (
-    <div className='flex min-h-screen items-center justify-center bg-background px-4 py-8'>
+    <div className='relative flex min-h-screen items-center justify-center bg-background px-4 py-8'>
+      <div className='absolute right-4 top-4'>
+        <ThemeToggle />
+      </div>
       <div className='flex w-full max-w-md flex-col gap-8 rounded-2xl border border-border bg-surface p-8 shadow-sm'>
         <div className='flex items-center gap-2'>
           <img src={spendWiseLogo} alt='SpendWise' className='h-9 w-auto' />
@@ -112,6 +116,7 @@ const LoginPage = () => {
 
           <button
             type='submit'
+            disabled={isLoginPending}
             className='rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]'
           >
             {isLoginPending ? 'Logging in...' : 'Login'}
