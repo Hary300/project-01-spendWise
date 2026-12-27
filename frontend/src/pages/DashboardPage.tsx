@@ -372,7 +372,12 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     <div className='flex flex-col gap-6'>
       <h1 className='text-xl font-semibold text-text-primary'>Dashboard</h1>
       {isDashboardSummaryLoading ? (
-        <p>Loading...</p>
+        <div className='flex min-h-60 items-center justify-center'>
+          <div className='flex items-center gap-3 text-text-muted'>
+            <div className='h-5 w-5 animate-spin rounded-full border-2 border-primary/30 border-t-primary'></div>
+            <p className='text-sm'>Loading dashboard...</p>
+          </div>
+        </div>
       ) : isAxiosError(dashboardSummaryError) &&
         dashboardSummaryError.response?.status === 404 ? (
         <>

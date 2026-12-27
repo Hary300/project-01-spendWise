@@ -41,21 +41,21 @@ const BudgetSummary = ({
               Edit
             </button>
           </div>
-          <p className='text-2xl font-semibold text-text-primary'>
+          <p className='text-xl font-semibold text-text-primary sm:text-2xl'>
             {formatCurrency(dashboardSummary.totalBudget, currency)}
           </p>
         </div>
 
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <p className='text-sm font-medium text-text-muted'>Total Allocated</p>
-          <p className='text-2xl font-semibold text-text-primary'>
+          <p className='text-xl font-semibold text-text-primary sm:text-2xl'>
             {formatCurrency(dashboardSummary.totalAllocated, currency)}
           </p>
         </div>
 
         <div className='flex h-full flex-col gap-3 rounded-xl border border-border bg-surface p-5'>
           <p className='text-sm font-medium text-text-muted'>Total Spent</p>
-          <p className='text-2xl font-semibold text-text-primary'>
+          <p className='text-xl font-semibold text-text-primary sm:text-2xl'>
             {formatCurrency(dashboardSummary.totalSpent, currency)}
           </p>
         </div>
@@ -73,7 +73,7 @@ const BudgetSummary = ({
               Edit
             </button>
           </div>
-          <p className='text-2xl font-semibold text-green-600'>
+          <p className='text-xl font-semibold text-green-600 sm:text-2xl'>
             {formatCurrency(dashboardSummary.plannedSavings, currency)}
           </p>
         </div>
@@ -83,7 +83,7 @@ const BudgetSummary = ({
         <p className='text-sm font-medium text-text-muted'>Remaining Budget</p>
         <p
           className={cn(
-            'text-3xl font-bold',
+            'text-2xl font-bold sm:text-3xl',
             dashboardSummary.remainingBudget < 0
               ? 'text-red-500'
               : 'text-text-primary'

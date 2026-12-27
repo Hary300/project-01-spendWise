@@ -67,7 +67,7 @@ const CategoryList = ({
                   className='flex flex-col gap-4 rounded-xl border border-border bg-surface p-5'
                 >
                   <div className='flex items-center justify-between'>
-                    <h3 className='font-semibold text-text-primary'>
+                    <h3 className='min-w-0 wrap-break-word font-semibold text-text-primary'>
                       {category.categoryName}
                     </h3>
 
@@ -79,35 +79,36 @@ const CategoryList = ({
                       <Trash2 size={16} />
                     </button>
                   </div>
+
                   <div className='flex items-center justify-between'>
-                    <div>
+                    <div className='min-w-0'>
                       <div className='flex flex-col gap-1'>
                         <p className='text-xs font-medium text-text-muted'>
                           Spent
                         </p>
-                        <p className='text-lg font-semibold text-text-primary'>
+                        <p className='text-base font-semibold text-text-primary sm:text-lg'>
                           {formatCurrency(category.categorySpent, currency)}
                         </p>
                       </div>
                     </div>
 
-                    <div className='text-right'>
+                    <div className='min-w-0 text-right'>
                       <div className='flex flex-col gap-1'>
                         <p className='text-xs font-medium text-text-muted'>
                           Allocation
                         </p>
-                        <p className='text-lg font-semibold text-text-primary'>
+                        <p className='text-base font-semibold text-text-primary sm:text-lg'>
                           {formatCurrency(category.amount, currency)}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div className='flex justify-between items-center'>
+                  <div className='flex items-center justify-between'>
                     <p className='text-xs font-medium text-text-muted'>
                       Budget used
                     </p>
-                    <p className='text-lg font-semibold text-text-primary'>
+                    <p className='text-base font-semibold text-text-primary sm:text-lg'>
                       {Math.round(progress)}%
                     </p>
                   </div>
@@ -119,16 +120,16 @@ const CategoryList = ({
                     ></div>
                   </div>
 
-                  <div className='flex justify-between items-center'>
+                  <div className='flex items-center justify-between'>
                     <p className='text-xs font-medium text-text-muted'>
                       Remaining
                     </p>
-                    <p className='text-lg font-semibold text-text-primary'>
+                    <p className='text-base font-semibold text-text-primary sm:text-lg'>
                       {formatCurrency(category.remaining, currency)}
                     </p>
                   </div>
 
-                  <div className='flex justify-end gap-4'>
+                  <div className='flex flex-wrap justify-end gap-3'>
                     <button
                       onClick={() => onEditCategory(category)}
                       className='text-xs font-medium text-primary transition-colors hover:opacity-70'
