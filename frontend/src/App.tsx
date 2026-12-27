@@ -7,10 +7,26 @@ import GuestRoute from './components/auth/GuestRoute';
 import MainLayout from './components/layout/MainLayout';
 import { useDashboardMonth } from './hooks/dashboard/useDashboardMonth';
 import SettingPage from './pages/SettingPage';
+import { useEffect } from 'react';
+import { useAuth } from './context/auth/useAuth';
 
 function App() {
-  const { yearMonth, formattedMonth, goToNextMonth, goToPreviousMonth } =
-    useDashboardMonth();
+  const {
+    yearMonth,
+    formattedMonth,
+    resetMonth,
+    goToNextMonth,
+    goToPreviousMonth,
+  } = useDashboardMonth();
+
+  const { isAuthenticated, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      resetMonth();
+    }
+  }, [isLoading, isAuthenticated, resetMonth]);
+
   return (
     <>
       <Routes>

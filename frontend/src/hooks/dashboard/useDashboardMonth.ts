@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 const getCurrentYearMonth = (): string => {
   const today = new Date();
@@ -9,6 +9,10 @@ const getCurrentYearMonth = (): string => {
 
 export const useDashboardMonth = () => {
   const [yearMonth, setYearMonth] = useState(getCurrentYearMonth);
+
+  const resetMonth = useCallback(() => {
+    setYearMonth(getCurrentYearMonth());
+  }, []);
 
   const changeMonth = (offset: number) => {
     const [year, month] = yearMonth.split('-').map((el) => Number(el));
@@ -31,6 +35,7 @@ export const useDashboardMonth = () => {
   return {
     yearMonth,
     formattedMonth,
+    resetMonth,
     goToPreviousMonth: () => changeMonth(-1),
     goToNextMonth: () => changeMonth(1),
   };
