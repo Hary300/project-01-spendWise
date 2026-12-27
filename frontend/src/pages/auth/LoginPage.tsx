@@ -33,7 +33,7 @@ const LoginPage = () => {
     setErrorMessage('');
     try {
       await loginMutation(data.email, data.password);
-      navigate('/dashboard');
+      navigate('/');
     } catch (error) {
       if (isAxiosError<{ message: string }>(error)) {
         setErrorMessage(error.response?.data.message ?? 'Failed to log in');
@@ -58,7 +58,11 @@ const LoginPage = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-4'>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className='flex flex-col gap-4'
+        >
           {errorMessage && (
             <p
               role='alert'
@@ -77,12 +81,17 @@ const LoginPage = () => {
             <input
               type='email'
               id='email'
-              {...register('email')}
               autoComplete='email'
+              aria-required='true'
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'email-error' : undefined}
+              {...register('email')}
               className='rounded-lg border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
             />
             {errors.email && (
-              <p className='text-xs text-red-500'>{errors.email.message}</p>
+              <p id='email-error' className='text-xs text-red-500'>
+                {errors.email.message}
+              </p>
             )}
           </div>
 
@@ -97,8 +106,13 @@ const LoginPage = () => {
               <input
                 type={showPassword ? 'text' : 'password'}
                 id='password'
-                {...register('password')}
                 autoComplete='current-password'
+                aria-required='true'
+                aria-invalid={!!errors.password}
+                aria-describedby={
+                  errors.password ? 'password-error' : undefined
+                }
+                {...register('password')}
                 className='w-full rounded-lg border border-border bg-background px-3 py-2 pr-16 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
               />
               <button
@@ -110,7 +124,9 @@ const LoginPage = () => {
               </button>
             </div>
             {errors.password && (
-              <p className='text-xs text-red-500'>{errors.password.message}</p>
+              <p id='password-error' className='text-xs text-red-500'>
+                {errors.password.message}
+              </p>
             )}
           </div>
 

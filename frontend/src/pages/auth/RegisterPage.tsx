@@ -13,6 +13,7 @@ import ThemeToggle from '../../components/ThemeToggle';
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -22,6 +23,7 @@ const RegisterPage = () => {
       username: '',
       email: '',
       password: '',
+      confirmPassword: '',
     },
     resolver: zodResolver(registerSchema),
   });
@@ -60,7 +62,11 @@ const RegisterPage = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-4'>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className='flex flex-col gap-4'
+        >
           {errorMessage && (
             <p
               role='alert'
@@ -80,11 +86,16 @@ const RegisterPage = () => {
               type='text'
               id='username'
               autoComplete='username'
+              aria-required='true'
+              aria-invalid={!!errors.username}
+              aria-describedby={errors.username ? 'username-error' : undefined}
               {...register('username')}
               className='rounded-lg border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
             />
             {errors.username && (
-              <p className='text-xs text-red-500'>{errors.username.message}</p>
+              <p id='username-error' className='text-xs text-red-500'>
+                {errors.username.message}
+              </p>
             )}
           </div>
 
@@ -99,11 +110,16 @@ const RegisterPage = () => {
               type='email'
               id='email'
               autoComplete='email'
+              aria-required='true'
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'email-error' : undefined}
               {...register('email')}
               className='rounded-lg border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
             />
             {errors.email && (
-              <p className='text-xs text-red-500'>{errors.email.message}</p>
+              <p id='email-error' className='text-xs text-red-500'>
+                {errors.email.message}
+              </p>
             )}
           </div>
 
@@ -120,6 +136,11 @@ const RegisterPage = () => {
                 type={showPassword ? 'text' : 'password'}
                 id='password'
                 autoComplete='new-password'
+                aria-required='true'
+                aria-invalid={!!errors.password}
+                aria-describedby={
+                  errors.password ? 'password-error' : undefined
+                }
                 {...register('password')}
                 className='w-full rounded-lg border border-border bg-background px-3 py-2 pr-16 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
               />
@@ -132,7 +153,45 @@ const RegisterPage = () => {
               </button>
             </div>
             {errors.password && (
-              <p className='text-xs text-red-500'>{errors.password.message}</p>
+              <p id='password-error' className='text-xs text-red-500'>
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <div className='flex flex-col gap-2'>
+            <label
+              htmlFor='confirmPassword'
+              className='text-sm font-medium text-text-primary'
+            >
+              Confirm Password
+            </label>
+
+            <div className='relative'>
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                id='confirmPassword'
+                autoComplete='new-password'
+                aria-required='true'
+                aria-invalid={!!errors.confirmPassword}
+                aria-describedby={
+                  errors.confirmPassword ? 'confirm-password-error' : undefined
+                }
+                {...register('confirmPassword')}
+                className='w-full rounded-lg border border-border bg-background px-3 py-2 pr-16 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
+              />
+              <button
+                type='button'
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                className='absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-primary hover:underline'
+              >
+                {showConfirmPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {errors.confirmPassword && (
+              <p id='confirm-password-error' className='text-xs text-red-500'>
+                {errors.confirmPassword.message}
+              </p>
             )}
           </div>
 
