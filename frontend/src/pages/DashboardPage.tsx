@@ -31,9 +31,10 @@ interface AllocationToEdit {
 
 interface DashboardPageProps {
   yearMonth: string;
+  formattedMonth: string;
 }
 
-const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
+const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
   const { user } = useAuth();
 
   const [showCreateBudget, setShowCreateBudget] = useState(false);
@@ -54,15 +55,10 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   const [editCategoryName, setEditCategoryName] = useState('');
   const [allocationAmount, setAllocationAmount] = useState('');
   const [expenseAmount, setExpenseAmount] = useState('');
-  const [spendingDate, setSpendingDate] = useState(() => {
-    const today = new Date();
+  const [spendingDate, setSpendingDate] = useState('');
 
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
-  });
+  const [amountError, setAmountError] = useState('');
+  const [dateError, setDateError] = useState('');
 
   const [categoryToEdit, setCategoryToEdit] = useState<CategorySummary | null>(
     null
@@ -126,6 +122,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     yearMonth,
     currentBudget,
     setErrorMessage,
+    setAmountError,
   });
 
   const isOverAllocated = dashboardSummary
@@ -221,6 +218,8 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   ) => {
     event.preventDefault();
     if (!categoryToEdit) return;
+    if (categoryName.trim() === categoryToEdit.categoryName.trim()) return;
+
     if (await editCategory(categoryToEdit.id, editCategoryName)) {
       setEditCategoryName('');
       setShowEditCategoryName(false);
@@ -299,13 +298,15 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
   };
 
   const handleShowAddExpense = (category: CategorySummary) => {
-    setErrorMessage('');
+    setAmountError('');
+    setDateError('');
     if (category.amount === 0) {
       setCategoryWithZeroAllocation(category);
       return;
     }
     setCategoryToAddExpense(category);
     setExpenseAmount('');
+    setSpendingDate('');
     setShowAddExpense(true);
   };
 
@@ -315,6 +316,12 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     event.preventDefault();
     if (!categoryToAddExpense) return;
 
+    if (!spendingDate) {
+      setDateError('Date is required.');
+    } else {
+      setDateError('');
+    }
+
     const addedExpense = await addExpense(
       categoryToAddExpense.allocationId,
       expenseAmount,
@@ -323,7 +330,8 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
 
     if (!addedExpense) return;
 
-    setErrorMessage('');
+    setAmountError('');
+    setDateError('');
 
     setExpenseSuccessData({
       expense: addedExpense,
@@ -334,6 +342,7 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
 
     setCategoryToAddExpense(null);
     setExpenseAmount('');
+    setSpendingDate('');
     setShowAddExpense(false);
   };
 
@@ -341,7 +350,9 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
     setShowAddExpense(false);
     setCategoryToAddExpense(null);
     setExpenseAmount('');
-    setErrorMessage('');
+    setSpendingDate('');
+    setAmountError('');
+    setDateError('');
   };
 
   const handleUndoExpense = async () => {
@@ -470,11 +481,12 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 />
               </Modal>
             )}
-            {showEditTotalBudget && (
+            {showEditTotalBudget && currentBudget && (
               <Modal onClose={handleCancelEditTotalBudget}>
                 <EditTotalBudgetForm
                   onSubmit={handleEditTotalBudget}
-                  totalBudget={totalBudget}
+                  editedTotalBudget={totalBudget}
+                  originalTotalBudget={currentBudget.total_budget}
                   onTotalBudgetChange={setTotalBudget}
                   onCancel={handleCancelEditTotalBudget}
                   isEditPending={isEditPending}
@@ -486,7 +498,8 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 <EditAllocationForm
                   onSubmit={handleEditAllocation}
                   onCancel={handleCancelEditAllocation}
-                  currentAmount={allocationAmount}
+                  editedAmount={allocationAmount}
+                  originalAmount={String(allocationToEdit.amount)}
                   onEditAllocationChange={setAllocationAmount}
                   isPending={isEditAllocationPending}
                   allocationName={allocationToEdit.allocationName}
@@ -510,11 +523,12 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
                 />
               </Modal>
             )}
-            {showEditCategoryName && (
+            {showEditCategoryName && categoryToEdit && (
               <Modal onClose={handleCancelEditCategoryName}>
                 <EditCategoryNameForm
                   onSubmit={handleEditCategoryName}
-                  currentName={editCategoryName}
+                  originalName={categoryToEdit.categoryName}
+                  editedName={editCategoryName}
                   onEditCategoryNameChange={setEditCategoryName}
                   onCancel={handleCancelEditCategoryName}
                   isPending={isEditCategoryPending}
@@ -537,14 +551,20 @@ const DashboardPage = ({ yearMonth }: DashboardPageProps) => {
               <Modal onClose={handleCancelAddExpense}>
                 <AddExpenseForm
                   onSubmit={handleAddExpense}
+                  yearMonth={yearMonth}
                   categoryName={categoryToAddExpense.categoryName}
                   amount={expenseAmount}
                   onAmountChange={setExpenseAmount}
-                  errorMessage={errorMessage}
+                  amountError={amountError}
+                  dateError={dateError}
                   isPending={isAddExpensePending}
                   onCancel={handleCancelAddExpense}
                   spendingDate={spendingDate}
-                  onSpendingDateChange={setSpendingDate}
+                  onSpendingDateChange={(value) => {
+                    setSpendingDate(value);
+                    setDateError('');
+                  }}
+                  formattedMonth={formattedMonth}
                 />
               </Modal>
             )}

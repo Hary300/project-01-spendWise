@@ -39,7 +39,10 @@ function App() {
                 goToNextMonth={goToNextMonth}
                 goToPreviousMonth={goToPreviousMonth}
               >
-                <DashboardPage yearMonth={yearMonth} />
+                <DashboardPage
+                  yearMonth={yearMonth}
+                  formattedMonth={formattedMonth}
+                />
               </MainLayout>
             </ProtectedRoute>
           }

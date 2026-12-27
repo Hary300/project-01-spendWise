@@ -2,27 +2,38 @@ import type { SubmitEventHandler } from 'react';
 
 interface AddExpenseFormProps {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
+  yearMonth: string;
   amount: string;
   onAmountChange: (value: string) => void;
   isPending: boolean;
   onCancel: () => void;
   categoryName: string;
-  errorMessage: string;
+  amountError: string;
+  dateError: string;
   spendingDate: string;
   onSpendingDateChange: (value: string) => void;
+  formattedMonth: string;
 }
 
 const AddExpenseForm = ({
   onSubmit,
+  yearMonth,
   amount,
   onAmountChange,
   isPending,
   onCancel,
   categoryName,
-  errorMessage,
+  amountError,
+  dateError,
   spendingDate,
   onSpendingDateChange,
+  formattedMonth,
 }: AddExpenseFormProps) => {
+  const minDate = `${yearMonth}-01`;
+  const [year, month] = yearMonth.split('-');
+  const maxDate = new Date(Date.UTC(Number(year), Number(month), 0))
+    .toISOString()
+    .split('T')[0];
   return (
     <div className='flex w-full flex-col gap-6 rounded-2xl border border-border bg-surface p-6 shadow-xl'>
       <div className='flex flex-col gap-1'>
@@ -46,20 +57,21 @@ const AddExpenseForm = ({
             id='amount'
             value={amount}
             aria-required='true'
-            aria-invalid={!!errorMessage}
-            aria-describedby={errorMessage ? 'amount-error' : undefined}
+            aria-invalid={!!amountError}
+            aria-describedby={amountError ? 'amount-error' : undefined}
             onChange={(e) => onAmountChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
         </div>
-        {errorMessage && (
+        {amountError && (
           <p
             id='amount-error'
             className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
           >
-            {errorMessage}
+            {amountError}
           </p>
         )}
+
         <div className='flex flex-col gap-2'>
           <label
             htmlFor='spending-date'
@@ -72,12 +84,27 @@ const AddExpenseForm = ({
             name='spendingDate'
             id='spending-date'
             value={spendingDate}
+            min={minDate}
+            max={maxDate}
             aria-required='true'
-            aria-invalid={false}
+            aria-invalid={!!dateError}
+            aria-describedby={dateError ? 'date-error' : undefined}
             onChange={(e) => onSpendingDateChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
+          {dateError && (
+            <p
+              id='date-error'
+              className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
+            >
+              {dateError}
+            </p>
+          )}
+          <p className='text-xs text-text-muted'>
+            You can only select dates in {formattedMonth}.
+          </p>
         </div>
+
         <div className='flex justify-end gap-3'>
           <button
             type='button'

@@ -2,7 +2,8 @@ import type { SubmitEventHandler } from 'react';
 
 interface EditCategoryNameFormProps {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
-  currentName: string;
+  originalName: string;
+  editedName: string;
   onEditCategoryNameChange: (value: string) => void;
   onCancel: () => void;
   isPending: boolean;
@@ -11,7 +12,8 @@ interface EditCategoryNameFormProps {
 
 const EditCategoryNameForm = ({
   onSubmit,
-  currentName,
+  originalName,
+  editedName,
   onEditCategoryNameChange,
   onCancel,
   isPending,
@@ -41,7 +43,7 @@ const EditCategoryNameForm = ({
             id='edit-category-name'
             name='name'
             required
-            value={currentName}
+            value={editedName}
             onChange={(e) => onEditCategoryNameChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
@@ -62,7 +64,7 @@ const EditCategoryNameForm = ({
           <button
             type='submit'
             className='rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50'
-            disabled={isPending}
+            disabled={isPending || editedName.trim() === originalName.trim()}
           >
             {isPending ? 'Saving...' : 'Save'}
           </button>

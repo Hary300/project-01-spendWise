@@ -2,7 +2,8 @@ import type { SubmitEventHandler } from 'react';
 
 interface EditTotalBudgetFormProps {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
-  totalBudget: string;
+  editedTotalBudget: string;
+  originalTotalBudget: string;
   onCancel: () => void;
   onTotalBudgetChange: (value: string) => void;
   isEditPending: boolean;
@@ -10,7 +11,8 @@ interface EditTotalBudgetFormProps {
 
 const EditTotalBudgetForm = ({
   onSubmit,
-  totalBudget,
+  editedTotalBudget,
+  originalTotalBudget,
   onCancel,
   onTotalBudgetChange,
   isEditPending,
@@ -39,7 +41,7 @@ const EditTotalBudgetForm = ({
             name='total-budget'
             id='total-budget'
             min={0}
-            value={totalBudget}
+            value={editedTotalBudget}
             required
             onChange={(e) => onTotalBudgetChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
@@ -56,7 +58,10 @@ const EditTotalBudgetForm = ({
           </button>
           <button
             type='submit'
-            disabled={isEditPending}
+            disabled={
+              isEditPending ||
+              editedTotalBudget.trim() === originalTotalBudget.trim()
+            }
             className='rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50'
           >
             {isEditPending ? 'Saving...' : 'Save'}

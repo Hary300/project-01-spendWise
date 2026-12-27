@@ -9,12 +9,14 @@ import { useDeleteExpense } from '../spending/usesDeleteExpense';
 interface UseSpendingActionsOptions {
   yearMonth: string;
   currentBudget: BudgetItem | undefined;
+  setAmountError: (message: string) => void;
   setErrorMessage: (message: string) => void;
 }
 
 export const useSpendingActions = ({
   yearMonth,
   currentBudget,
+  setAmountError,
   setErrorMessage,
 }: UseSpendingActionsOptions) => {
   const queryClient = useQueryClient();
@@ -42,16 +44,16 @@ export const useSpendingActions = ({
     );
 
     if (amountError) {
-      setErrorMessage(amountError);
+      setAmountError(amountError);
       return null;
     }
 
     if (Number(value) === 0) {
-      setErrorMessage('Expense amount must be greater than zero.');
+      setAmountError('Expense amount must be greater than zero.');
       return null;
     }
 
-    setErrorMessage('');
+    setAmountError('');
     try {
       const response = await addExpenseMutation({
         params: {

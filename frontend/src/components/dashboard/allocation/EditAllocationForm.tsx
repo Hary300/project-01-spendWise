@@ -4,7 +4,8 @@ import { formatCurrency } from '../../../utils/formatCurrency';
 interface EditAllocationFormProps {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   onCancel: () => void;
-  currentAmount: string;
+  editedAmount: string;
+  originalAmount: string;
   onEditAllocationChange: (value: string) => void;
   isPending: boolean;
   allocationName: string;
@@ -18,7 +19,8 @@ interface EditAllocationFormProps {
 const EditAllocationForm = ({
   onSubmit,
   onCancel,
-  currentAmount,
+  editedAmount,
+  originalAmount,
   onEditAllocationChange,
   isPending,
   allocationName,
@@ -85,7 +87,7 @@ const EditAllocationForm = ({
             id='amount'
             min={0}
             required
-            value={currentAmount}
+            value={editedAmount}
             onChange={(e) => onEditAllocationChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
@@ -105,7 +107,9 @@ const EditAllocationForm = ({
           </button>
           <button
             type='submit'
-            disabled={isPending}
+            disabled={
+              isPending || editedAmount.trim() === originalAmount.trim()
+            }
             className='rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50'
           >
             {isPending ? 'Saving...' : 'Save'}
