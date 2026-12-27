@@ -24,7 +24,7 @@ router.post(
       }
 
       const budgetOwnershipCheck = await pool.query(
-        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+        `SELECT id, TO_CHAR(month, 'YYYY-MM') AS month FROM monthly_budgets WHERE id = $1 AND user_id = $2`,
         [monthlyBudgetId, req.user.userId]
       );
 
@@ -62,6 +62,16 @@ router.post(
       ) {
         return res.status(400).json({
           message: 'Invalid spending date. Use YYYY-MM-DD',
+        });
+      }
+
+      const budgetMonth = budgetOwnershipCheck.rows[0].month;
+
+      const spendingMonth = spendingDate.slice(0, 7);
+
+      if (budgetMonth !== spendingMonth) {
+        return res.status(400).json({
+          message: 'Spending date must be within the selected budget month',
         });
       }
 
