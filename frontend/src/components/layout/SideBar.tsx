@@ -11,11 +11,18 @@ import { useAuth } from '../../context/auth/useAuth';
 import { useAllBudgets } from '../../hooks/budget/useAllBudgets';
 import { formatCurrency } from '../../utils/formatCurrency';
 import spendWiseLogo from '../../assets/spendWise.svg';
+import { cn } from '../../lib/utils';
 
-const SideBar = () => {
+interface SideBarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const SideBar = ({ isOpen, onClose }: SideBarProps) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const handleClickLogout = () => {
+    onClose();
     logout();
     navigate('/login');
   };
@@ -25,7 +32,12 @@ const SideBar = () => {
   const totalSavings = budgetData?.totalSavings ?? 0;
 
   return (
-    <aside className='fixed inset-y-0 left-0 flex flex-col gap-8 w-62.5 border-r border-border bg-surface p-6'>
+    <aside
+      className={cn(
+        'fixed inset-y-0 left-0 z-50 flex w-62.5 flex-col gap-8 border-r border-border bg-surface p-6 transition-transform duration-300 md:translate-x-0',
+        isOpen ? 'translate-x-0' : '-translate-x-full'
+      )}
+    >
       <div className='flex items-center gap-2'>
         <img src={spendWiseLogo} alt='SpendWise' className='h-9 w-auto' />
         <span className='text-xl font-bold text-primary'>SpendWise</span>
@@ -35,6 +47,7 @@ const SideBar = () => {
         <NavLink
           to='/'
           end
+          onClick={onClose}
           className={({ isActive }) =>
             isActive
               ? 'flex items-center gap-3 rounded-lg bg-primary-soft px-3 py-2 font-medium text-primary'
@@ -46,6 +59,8 @@ const SideBar = () => {
         </NavLink>
         <NavLink
           to='/settings'
+          end
+          onClick={onClose}
           className={({ isActive }) =>
             isActive
               ? 'flex items-center gap-3 rounded-lg bg-primary-soft px-3 py-2 font-medium text-primary'

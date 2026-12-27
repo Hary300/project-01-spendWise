@@ -30,21 +30,34 @@
 }
 
 .dark {
-  --background: #211c2b;
-  --surface: #30283d;
+  --background: #0b0911;
+  --surface: #17131f;
 
-  --primary: #b99ae9;
-  --primary-soft: #493b5c;
+  --primary: #9065d6;
+  --primary-soft: #261d35;
 
-  --text-primary: #f5f0fc;
-  --text-muted: #c6bbd4;
+  --text-primary: #f8f5ff;
+  --text-muted: #a69bb8;
 
-  --border: #443950;
-  --success: #83c69a;
+  --border: #292332;
+  --success: #7bc99a;
 }
 
 body {
   min-height: 100vh;
   background-color: var(--background);
   color: var(--text-primary);
+}
+
+/* Chrome, Safari, Edge, Opera */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
 }

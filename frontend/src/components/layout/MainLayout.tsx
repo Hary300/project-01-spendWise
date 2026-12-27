@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import Header from './Header';
 import SideBar from './SideBar';
 
@@ -15,18 +15,30 @@ const MainLayout = ({
   goToNextMonth,
   goToPreviousMonth,
 }: MainLayoutProps) => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   return (
     <div className='flex min-h-screen'>
-      <div className='w-62.5 shrink-0'>
-        <SideBar />
+      {isSidebarOpen && (
+        <div
+          className='fixed inset-0 z-40 bg-black/50 md:hidden'
+          onClick={() => setIsSidebarOpen(false)}
+        ></div>
+      )}
+      <div className='w-0 shrink-0 md:w-62.5'>
+        <SideBar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+        />
       </div>
       <div className='flex-1 bg-background'>
         <Header
           formattedMonth={formattedMonth}
           goToNextMonth={goToNextMonth}
           goToPreviousMonth={goToPreviousMonth}
+          isSidebarOpen={isSidebarOpen}
+          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         />
-        <main className='p-8'>{children}</main>
+        <main className='p-4 md:p-6 lg:p-8'>{children}</main>
       </div>
     </div>
   );
