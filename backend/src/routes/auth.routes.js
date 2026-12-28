@@ -137,11 +137,17 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    const cleanEmail = email.trim();
+    const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanEmail || !password.trim()) {
       return res.status(400).json({
         message: 'Email and password are required',
+      });
+    }
+
+    if (cleanEmail.length > 255) {
+      return res.status(400).json({
+        message: 'Email must not exceed 255 characters',
       });
     }
 
@@ -191,7 +197,10 @@ router.patch('/currency', authenticateToken, async (req, res) => {
   try {
     const { currency } = req.body;
 
-    if (!supportedCurrencies.includes(currency)) {
+    if (
+      typeof currency !== 'string' ||
+      !supportedCurrencies.includes(currency)
+    ) {
       return res.status(400).json({
         message: 'Unsupported currency',
       });
