@@ -30,6 +30,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   --background: #0b0911;
   --surface: #17131f;
 

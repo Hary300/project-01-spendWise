@@ -554,7 +554,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
                   yearMonth={yearMonth}
                   categoryName={categoryToAddExpense.categoryName}
                   amount={expenseAmount}
-                  onAmountChange={setExpenseAmount}
+                  onAmountChange={(value)=> {
+                    setExpenseAmount(value)
+                    setAmountError('')
+                  }}
                   amountError={amountError}
                   dateError={dateError}
                   isPending={isAddExpensePending}
