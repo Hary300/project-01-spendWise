@@ -73,7 +73,7 @@ const EditAllocationForm = ({
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className='flex flex-col gap-5'>
+      <form noValidate onSubmit={onSubmit} className='flex flex-col gap-5'>
         <div className='flex flex-col gap-2'>
           <label
             htmlFor='amount'
@@ -86,14 +86,19 @@ const EditAllocationForm = ({
             name='amount'
             id='amount'
             min={0}
-            required
+            aria-required='true'
+            aria-invalid={!!errorMessage}
+            aria-describedby={errorMessage ? 'amount-error' : undefined}
             value={editedAmount}
             onChange={(e) => onEditAllocationChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
         </div>
         {errorMessage && (
-          <p className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'>
+          <p
+            id='amount-error'
+            className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
+          >
             {errorMessage}
           </p>
         )}

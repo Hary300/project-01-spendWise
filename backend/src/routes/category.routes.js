@@ -71,6 +71,12 @@ router.post('/:monthlyBudgetId', authenticateToken, async (req, res) => {
       }
     }
 
+    if (error.code === '23505') {
+      return res.status(409).json({
+        message: 'Category name already exists',
+      });
+    }
+
     return res.status(500).json({
       message: 'Internal server error',
     });
@@ -177,6 +183,12 @@ router.patch(
       });
     } catch (error) {
       console.error('Failed to edit category:', error);
+
+      if (error.code === '23505') {
+        return res.status(409).json({
+          message: 'Category name already exists',
+        });
+      }
 
       return res.status(500).json({
         message: 'Internal server error',

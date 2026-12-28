@@ -27,13 +27,7 @@ const CreateBudgetForm = ({
           Set your total budget for this month.
         </p>
       </div>
-      <form onSubmit={onSubmit} className='flex flex-col gap-5'>
-        {errorMessage && (
-          <p className='rounder-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'>
-            {errorMessage}
-          </p>
-        )}
-
+      <form onSubmit={onSubmit} noValidate className='flex flex-col gap-5'>
         <div className='flex flex-col gap-2'>
           <label
             htmlFor='total-budget'
@@ -46,13 +40,25 @@ const CreateBudgetForm = ({
             name='total-budget'
             type='number'
             min={0}
-            required
+            aria-required='true'
+            aria-invalid={!!errorMessage}
+            aria-describedby={errorMessage ? 'create-budget-error' : undefined}
             placeholder='e.g. 5000000'
             value={totalBudget}
             onChange={(e) => onTotalBudgetChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
         </div>
+
+        {errorMessage && (
+          <p
+            id='amount-error'
+            className='rounder-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
+          >
+            {errorMessage}
+          </p>
+        )}
+
         <div className='flex justify-end gap-3'>
           <button
             type='button'

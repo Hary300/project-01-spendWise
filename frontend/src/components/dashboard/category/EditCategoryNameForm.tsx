@@ -30,7 +30,7 @@ const EditCategoryNameForm = ({
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className='flex flex-col gap-5'>
+      <form onSubmit={onSubmit} noValidate className='flex flex-col gap-5'>
         <div className='flex flex-col gap-2'>
           <label
             htmlFor='edit-category-name'
@@ -42,14 +42,19 @@ const EditCategoryNameForm = ({
             type='text'
             id='edit-category-name'
             name='name'
-            required
+            aria-required='true'
+            aria-invalid={!!errorMessage}
+            aria-describedby={errorMessage ? 'category-name-error' : undefined}
             value={editedName}
             onChange={(e) => onEditCategoryNameChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
         </div>
         {errorMessage && (
-          <p className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'>
+          <p
+            id='category-name-error'
+            className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
+          >
             {errorMessage}
           </p>
         )}

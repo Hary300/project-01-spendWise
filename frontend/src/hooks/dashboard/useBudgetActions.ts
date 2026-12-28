@@ -38,7 +38,7 @@ export const useBudgetActions = ({
     }
 
     if (Number(value) === 0) {
-      setErrorMessage('BUdget amount must be greater than zero.');
+      setErrorMessage('Budget amount must be greater than zero.');
       return false;
     }
 
@@ -100,7 +100,7 @@ export const useBudgetActions = ({
     }
 
     if (Number(value) === 0) {
-      setErrorMessage('BUdget amount must be greater than zero.');
+      setErrorMessage('Budget amount must be greater than zero.');
       return false;
     }
 

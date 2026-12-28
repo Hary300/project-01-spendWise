@@ -7,6 +7,7 @@ interface EditTotalBudgetFormProps {
   onCancel: () => void;
   onTotalBudgetChange: (value: string) => void;
   isEditPending: boolean;
+  errorMessage: string;
 }
 
 const EditTotalBudgetForm = ({
@@ -16,6 +17,7 @@ const EditTotalBudgetForm = ({
   onCancel,
   onTotalBudgetChange,
   isEditPending,
+  errorMessage,
 }: EditTotalBudgetFormProps) => {
   return (
     <div className='flex w-full flex-col gap-6 rounded-2xl border border-border bg-surface p-6 shadow-xl'>
@@ -28,7 +30,7 @@ const EditTotalBudgetForm = ({
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className='flex flex-col gap-5'>
+      <form onSubmit={onSubmit} noValidate className='flex flex-col gap-5'>
         <div className='flex flex-col gap-2'>
           <label
             htmlFor='total-budget'
@@ -42,11 +44,24 @@ const EditTotalBudgetForm = ({
             id='total-budget'
             min={0}
             value={editedTotalBudget}
-            required
+            aria-required='true'
+            aria-invalid={!!errorMessage}
+            aria-describedby={
+              errorMessage ? 'edit-total-budget-error' : undefined
+            }
             onChange={(e) => onTotalBudgetChange(e.target.value)}
             className='rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-primary'
           />
         </div>
+
+        {errorMessage && (
+          <p
+            id='edit-total-budget-error'
+            className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
+          >
+            {errorMessage}
+          </p>
+        )}
 
         <div className='flex justify-end gap-3'>
           <button

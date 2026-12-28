@@ -490,6 +490,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
                   onTotalBudgetChange={setTotalBudget}
                   onCancel={handleCancelEditTotalBudget}
                   isEditPending={isEditPending}
+                  errorMessage={errorMessage}
                 />
               </Modal>
             )}
@@ -554,9 +555,9 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
                   yearMonth={yearMonth}
                   categoryName={categoryToAddExpense.categoryName}
                   amount={expenseAmount}
-                  onAmountChange={(value)=> {
-                    setExpenseAmount(value)
-                    setAmountError('')
+                  onAmountChange={(value) => {
+                    setExpenseAmount(value);
+                    setAmountError('');
                   }}
                   amountError={amountError}
                   dateError={dateError}
