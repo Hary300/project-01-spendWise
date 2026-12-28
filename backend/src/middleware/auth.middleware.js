@@ -3,9 +3,9 @@ import jwt from 'jsonwebtoken';
 const authenticateToken = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.split(' ')[1];
+    const [scheme, token] = authHeader?.split(' ') || [];
 
-    if (!token) {
+    if (scheme !== 'Bearer' || !token) {
       return res.status(401).json({
         message: 'Access token is required',
       });

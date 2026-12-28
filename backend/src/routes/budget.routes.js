@@ -22,10 +22,10 @@ router.post('/', authenticateToken, async (req, res) => {
     if (
       typeof totalBudget !== 'number' ||
       !Number.isFinite(totalBudget) ||
-      totalBudget < 0
+      totalBudget <= 0
     ) {
       return res.status(400).json({
-        message: 'Total budget must be a non-negative number',
+        message: 'Total budget must be a positive number',
       });
     }
 
@@ -244,7 +244,7 @@ router.get('/', authenticateToken, async (req, res) => {
       ({ total_savings, ...budget }) => budget
     );
 
-    const totalSavings = Number(result.rows[0].total_savings ?? 0);
+    const totalSavings = Number(result.rows[0]?.total_savings ?? 0);
 
     return res.status(200).json({
       message: 'all budgets retrieved successfully',
