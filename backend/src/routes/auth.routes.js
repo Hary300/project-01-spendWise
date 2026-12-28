@@ -57,7 +57,7 @@ router.post('/register', async (req, res) => {
     }
 
     const cleanUsername = username.trim();
-    const cleanEmail = email.trim();
+    const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanUsername || !cleanEmail || !password.trim()) {
       return res.status(400).json({
@@ -68,6 +68,26 @@ router.post('/register', async (req, res) => {
     if (cleanUsername.length > 20) {
       return res.status(400).json({
         message: 'Username should not be more than 20 characters',
+      });
+    }
+
+    if (cleanEmail.length > 255) {
+      return res.status(400).json({
+        message: 'Email must not exceed 255 characters',
+      });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({
+        message: 'Invalid email format',
+      });
+    }
+
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({
+        message: 'Password must be between 8 and 128 characters',
       });
     }
 

@@ -142,6 +142,8 @@ router.delete(
   '/:monthlyBudgetId/:allocationId/:spendingId',
   authenticateToken,
   async (req, res) => {
+    let client;
+    let transactionStarted = false;
     try {
       const monthlyBudgetId = Number(req.params.monthlyBudgetId);
       const allocationId = Number(req.params.allocationId);
@@ -160,34 +162,47 @@ router.delete(
         });
       }
 
-      const budgetOwnershipCheck = await pool.query(
-        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2',
+      client = await pool.connect();
+      await client.query('BEGIN');
+      transactionStarted = true;
+
+      const budgetOwnershipCheck = await client.query(
+        'SELECT id FROM monthly_budgets WHERE id = $1 AND user_id = $2 FOR UPDATE',
         [monthlyBudgetId, req.user.userId]
       );
 
       if (budgetOwnershipCheck.rows.length === 0) {
+        await client.query('ROLLBACK');
+        transactionStarted = false;
+
         return res.status(404).json({
           message: 'Monthly budget not found',
         });
       }
 
-      const allocationOwnershipCheck = await pool.query(
+      const allocationOwnershipCheck = await client.query(
         `SELECT id FROM budget_allocations WHERE id = $1 AND monthly_budget_id = $2 AND allocation_type = 'category'`,
         [allocationId, monthlyBudgetId]
       );
 
       if (allocationOwnershipCheck.rows.length === 0) {
+        await client.query('ROLLBACK');
+        transactionStarted = false;
+
         return res.status(404).json({
           message: 'Category allocation not found',
         });
       }
 
-      const result = await pool.query(
+      const result = await client.query(
         'DELETE FROM spending WHERE id = $1 AND allocation_id = $2 RETURNING id, amount',
         [spendingId, allocationId]
       );
 
       if (result.rows.length === 0) {
+        await client.query('ROLLBACK');
+        transactionStarted = false;
+
         return res.status(404).json({
           message: 'Spending not found',
         });
@@ -195,16 +210,31 @@ router.delete(
 
       const deletedSpending = result.rows[0];
 
+      await client.query('COMMIT');
+      transactionStarted = false;
+
       return res.status(200).json({
         message: 'Spending undone successfully',
         deletedSpending,
       });
     } catch (error) {
       console.error('Failed to undo spending:', error);
+      if (client && transactionStarted) {
+        try {
+          await client.query('ROLLBACK');
+          transactionStarted = false;
+        } catch (rollbackError) {
+          console.error('Rollback error:', rollbackError);
+        }
+      }
 
       return res.status(500).json({
         message: 'Internal server error',
       });
+    } finally {
+      if (client) {
+        client.release();
+      }
     }
   }
 );
