@@ -3,8 +3,29 @@ import argon2 from 'argon2';
 import pool from '../config/database.js';
 import jwt from 'jsonwebtoken';
 import authenticateToken from './../middleware/auth.middleware.js';
+import { rateLimit } from 'express-rate-limit';
 
 const router = express.Router();
+
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: {
+    message: 'Too many registration attempts. Please try again later.',
+  },
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+});
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: {
+    message: 'Too many login attempts. Please try again later.',
+  },
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+});
 
 const supportedCurrencies = ['IDR', 'USD', 'EUR', 'JPY', 'MYR', 'SGD'];
 
@@ -42,7 +63,7 @@ router.get('/me', authenticateToken, async (req, res) => {
   }
 });
 
-router.post('/register', async (req, res) => {
+router.post('/register', registerLimiter, async (req, res) => {
   try {
     const { username, email, password } = req.body ?? {};
 
@@ -127,7 +148,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body ?? {};
 
