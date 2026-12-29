@@ -12,6 +12,12 @@ if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is required');
 }
 
+const allowedEnvironments = ['development', 'test', 'production'];
+
+if (!allowedEnvironments.includes(process.env.NODE_ENV)) {
+  throw new Error('Invalid NODE_ENV configuration');
+}
+
 const app = express();
 app.use(helmet());
 app.use(
