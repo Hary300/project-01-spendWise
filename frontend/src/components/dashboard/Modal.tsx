@@ -28,6 +28,9 @@ const Modal = ({ children, label, onClose }: ModalProps) => {
         event.preventDefault();
         onClose();
       }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       className='fixed inset-0 m-0 h-full w-full max-h-full max-w-full border-0 bg-transparent p-4 backdrop:bg-black/50'
     >
       <div

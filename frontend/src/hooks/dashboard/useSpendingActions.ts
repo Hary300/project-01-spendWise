@@ -4,7 +4,7 @@ import type { BudgetItem } from '../../types/budget';
 import { getDashboardActionErrorMessage } from '../../utils/dashboardActionUtils';
 import { getAmountError } from '../../utils/amountValidation';
 import type { AddExpense } from '../../types/spending';
-import { useDeleteExpense } from '../spending/usesDeleteExpense';
+import { useDeleteExpense } from '../spending/useDeleteExpense';
 
 interface UseSpendingActionsOptions {
   yearMonth: string;

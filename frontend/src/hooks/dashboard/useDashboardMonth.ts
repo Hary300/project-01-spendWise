@@ -40,17 +40,3 @@ export const useDashboardMonth = () => {
     goToNextMonth: () => changeMonth(1),
   };
 };
-
-// const handlePreviousMonth = () => {
-//   const base = new Date(yearMonth);
-//   const prevMonth = new Date(base.getFullYear(), base.getMonth() - 1);
-//   const formattedPrevMonth = `${prevMonth.getFullYear()}-${(prevMonth.getMonth() + 1).toString().padStart(2, '0')}`;
-//   setYearMonth(formattedPrevMonth);
-// };
-
-// const handleNextMonth = () => {
-//   const base = new Date(yearMonth);
-//   const nextMonth = new Date(base.getFullYear(), base.getMonth() + 1);
-//   const formattedNextMonth = `${nextMonth.getFullYear()}-${(nextMonth.getMonth() + 1).toString().padStart(2, '0')}`;
-//   setYearMonth(formattedNextMonth);
-// };
