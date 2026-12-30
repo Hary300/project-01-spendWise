@@ -37,6 +37,8 @@ const LoginPage = () => {
     } catch (error) {
       if (isAxiosError<{ message: string }>(error)) {
         setErrorMessage(error.response?.data.message ?? 'Failed to log in');
+      } else {
+        setErrorMessage('An unexpected error occurred. Please try again.');
       }
     }
   };

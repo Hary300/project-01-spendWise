@@ -40,6 +40,8 @@ const RegisterPage = () => {
     } catch (error) {
       if (isAxiosError<{ message: string }>(error)) {
         setErrorMessage(error.response?.data.message ?? 'Failed to register');
+      } else {
+        setErrorMessage('An unexpected error occurred. Please try again.');
       }
     }
   };
