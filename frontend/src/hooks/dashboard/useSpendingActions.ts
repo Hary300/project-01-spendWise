@@ -34,6 +34,8 @@ export const useSpendingActions = ({
     value: string,
     spendingDate: string
   ): Promise<AddExpense | null> => {
+    setErrorMessage('');
+
     if (!currentBudget) {
       setErrorMessage('No budget is available to add an expense.');
       return null;

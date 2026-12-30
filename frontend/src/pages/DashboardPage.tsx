@@ -299,6 +299,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
   };
 
   const handleShowAddExpense = (category: CategorySummary) => {
+    setErrorMessage('');
     setAmountError('');
     setDateError('');
     if (category.amount === 0) {
@@ -348,6 +349,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
     setSpendingDate('');
     setAmountError('');
     setDateError('');
+    setErrorMessage('');
   };
 
   const handleUndoExpense = async () => {
@@ -574,6 +576,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
                     setExpenseAmount(value);
                     setAmountError('');
                   }}
+                  errorMessage={errorMessage}
                   amountError={amountError}
                   dateError={dateError}
                   isPending={isAddExpensePending}

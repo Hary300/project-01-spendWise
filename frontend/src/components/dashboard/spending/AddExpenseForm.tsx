@@ -8,6 +8,7 @@ interface AddExpenseFormProps {
   isPending: boolean;
   onCancel: () => void;
   categoryName: string;
+  errorMessage: string;
   amountError: string;
   dateError: string;
   spendingDate: string;
@@ -23,6 +24,7 @@ const AddExpenseForm = ({
   isPending,
   onCancel,
   categoryName,
+  errorMessage,
   amountError,
   dateError,
   spendingDate,
@@ -44,6 +46,14 @@ const AddExpenseForm = ({
       </div>
 
       <form onSubmit={onSubmit} noValidate className='flex flex-col gap-5'>
+        {errorMessage && (
+          <p
+            role='alert'
+            className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
+          >
+            {errorMessage}
+          </p>
+        )}
         <div className='flex flex-col gap-2'>
           <label
             htmlFor='amount'
