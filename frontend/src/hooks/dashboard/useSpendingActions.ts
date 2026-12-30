@@ -10,6 +10,7 @@ interface UseSpendingActionsOptions {
   yearMonth: string;
   currentBudget: BudgetItem | undefined;
   setAmountError: (message: string) => void;
+  setDateError: (message: string) => void;
   setErrorMessage: (message: string) => void;
 }
 
@@ -17,6 +18,7 @@ export const useSpendingActions = ({
   yearMonth,
   currentBudget,
   setAmountError,
+  setDateError,
   setErrorMessage,
 }: UseSpendingActionsOptions) => {
   const queryClient = useQueryClient();
@@ -42,18 +44,20 @@ export const useSpendingActions = ({
       'Amount is required.',
       'Please enter a valid expense amount.'
     );
+    const isZeroAmount = !amountError && Number(value) === 0;
+    const dateError = spendingDate ? '' : 'Date is required.';
 
     if (amountError) {
       setAmountError(amountError);
-      return null;
-    }
-
-    if (Number(value) === 0) {
+    } else if (isZeroAmount) {
       setAmountError('Expense amount must be greater than zero.');
-      return null;
+    } else {
+      setAmountError('');
     }
 
-    setAmountError('');
+    setDateError(dateError);
+    if (amountError || isZeroAmount || dateError) return null;
+
     try {
       const response = await addExpenseMutation({
         params: {

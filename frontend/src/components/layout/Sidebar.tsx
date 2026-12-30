@@ -18,7 +18,7 @@ interface SideBarProps {
   onClose: () => void;
 }
 
-const SidebarTest = ({ isOpen, onClose }: SideBarProps) => {
+const Sidebar = ({ isOpen, onClose }: SideBarProps) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const handleClickLogout = () => {
@@ -115,4 +115,4 @@ const SidebarTest = ({ isOpen, onClose }: SideBarProps) => {
   );
 };
 
-export default SidebarTest;
+export default Sidebar;

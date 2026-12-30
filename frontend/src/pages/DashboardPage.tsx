@@ -123,6 +123,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
     currentBudget,
     setErrorMessage,
     setAmountError,
+    setDateError,
   });
 
   const isOverAllocated = dashboardSummary
@@ -218,7 +219,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
   ) => {
     event.preventDefault();
     if (!categoryToEdit) return;
-    if (categoryName.trim() === categoryToEdit.categoryName.trim()) return;
+    if (editCategoryName.trim() === categoryToEdit.categoryName.trim()) return;
 
     if (await editCategory(categoryToEdit.id, editCategoryName)) {
       setEditCategoryName('');
@@ -315,12 +316,6 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
   ) => {
     event.preventDefault();
     if (!categoryToAddExpense) return;
-
-    if (!spendingDate) {
-      setDateError('Date is required.');
-    } else {
-      setDateError('');
-    }
 
     const addedExpense = await addExpense(
       categoryToAddExpense.allocationId,

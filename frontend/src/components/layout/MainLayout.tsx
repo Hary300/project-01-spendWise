@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import Header from './Header';
-import SidebarTest from './SidebarTest';
+import Sidebar from './Sidebar';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -25,7 +25,7 @@ const MainLayout = ({
         ></div>
       )}
       <div className='w-0 shrink-0 md:w-62.5'>
-        <SidebarTest
+        <Sidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
