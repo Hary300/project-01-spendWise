@@ -17,7 +17,7 @@ import { useSpendingActions } from '../hooks/dashboard/useSpendingActions';
 import type { AddExpense } from '../types/spending';
 import ExpenseSuccessModal from '../components/dashboard/spending/ExpenseSuccessModal';
 import Modal from '../components/dashboard/Modal';
-import EditTotalBudgetForm from '../components/dashboard/budget/EditTotalBudget';
+import EditTotalBudgetForm from '../components/dashboard/budget/EditTotalBudgetForm';
 import EditCategoryNameForm from '../components/dashboard/category/EditCategoryNameForm';
 import AllocationRequiredModal from '../components/dashboard/allocation/AllocationRequiredModal';
 import { AlertTriangle } from 'lucide-react';
