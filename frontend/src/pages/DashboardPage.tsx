@@ -479,6 +479,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
                   categoryName={categoryWithZeroAllocation.categoryName}
                   onCancel={handleCloseAllocationRequired}
                   onSetAllocation={handleSetAllocation}
+                  currency={user?.currency ?? 'IDR'}
                 />
               </Modal>
             )}

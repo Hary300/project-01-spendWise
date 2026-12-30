@@ -1,15 +1,18 @@
 import { Wallet } from 'lucide-react';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 interface AllocationRequiredModalProps {
   categoryName: string;
   onSetAllocation: () => void;
   onCancel: () => void;
+  currency: string;
 }
 
 const AllocationRequiredModal = ({
   categoryName,
   onCancel,
   onSetAllocation,
+  currency,
 }: AllocationRequiredModalProps) => {
   return (
     <div className='flex w-full flex-col gap-6 rounded-2xl border border-border bg-surface p-6 shadow-xl'>
@@ -36,7 +39,9 @@ const AllocationRequiredModal = ({
 
       <div className='flex flex-col gap-1'>
         <p className='text-xs text-text-muted'>Current Allocation</p>
-        <p className='font-semibold text-text-primary'>Rp0</p>
+        <p className='font-semibold text-text-primary'>
+          {formatCurrency(0, currency)}
+        </p>
       </div>
 
       <div className='flex flex-col gap-3'>
