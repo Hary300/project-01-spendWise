@@ -4,9 +4,12 @@ export const getDashboardActionErrorMessage = (
   error: unknown,
   fallback: string
 ): string => {
-  if (!isAxiosError<{ message?: string }>(error)) {
-    throw error;
+  if (isAxiosError<{ message?: string }>(error)) {
+    const message = error.response?.data?.message;
+    if (typeof message === 'string' && message.trim() !== '') {
+      return message;
+    }
   }
 
-  return error.response?.data.message ?? fallback;
+  return fallback;
 };

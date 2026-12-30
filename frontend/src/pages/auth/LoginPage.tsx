@@ -68,7 +68,7 @@ const LoginPage = () => {
           {errorMessage && (
             <p
               role='alert'
-              className='rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600'
+              className='rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500'
             >
               {errorMessage}
             </p>

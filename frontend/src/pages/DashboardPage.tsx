@@ -407,7 +407,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
             </div>
           </div>
           {showCreateBudget && (
-            <Modal onClose={handleCancelCreateBudget}>
+            <Modal label='Create monthly budget' onClose={handleCancelCreateBudget}>
               <CreateBudgetForm
                 onSubmit={handleCreateBudget}
                 errorMessage={errorMessage}
@@ -419,7 +419,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
             </Modal>
           )}
           {showCopyBudget && (
-            <Modal onClose={handleCancelCopyBudget}>
+            <Modal label='Copy monthly budget' onClose={handleCancelCopyBudget}>
               <CopyBudgetForm
                 sourceMonth={sourceMonth}
                 sourceBudget={sourceBudget}
@@ -469,7 +469,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               currency={user?.currency ?? 'IDR'}
             />
             {categoryWithZeroAllocation && (
-              <Modal onClose={handleCloseAllocationRequired}>
+              <Modal
+                label='Allocation required'
+                onClose={handleCloseAllocationRequired}
+              >
                 <AllocationRequiredModal
                   categoryName={categoryWithZeroAllocation.categoryName}
                   onCancel={handleCloseAllocationRequired}
@@ -479,7 +482,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               </Modal>
             )}
             {showEditTotalBudget && currentBudget && (
-              <Modal onClose={handleCancelEditTotalBudget}>
+              <Modal
+                label='Edit total budget'
+                onClose={handleCancelEditTotalBudget}
+              >
                 <EditTotalBudgetForm
                   onSubmit={handleEditTotalBudget}
                   editedTotalBudget={totalBudget}
@@ -492,7 +498,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               </Modal>
             )}
             {showEditAllocation && allocationToEdit && (
-              <Modal onClose={handleCancelEditAllocation}>
+              <Modal
+                label='Edit allocation'
+                onClose={handleCancelEditAllocation}
+              >
                 <EditAllocationForm
                   onSubmit={handleEditAllocation}
                   onCancel={handleCancelEditAllocation}
@@ -510,7 +519,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               </Modal>
             )}
             {showCreateCategory && (
-              <Modal onClose={handleCancelCreateCategory}>
+              <Modal
+                label='Create category'
+                onClose={handleCancelCreateCategory}
+              >
                 <CreateCategoryForm
                   categoryName={categoryName}
                   onCategoryNameChange={setCategoryName}
@@ -522,7 +534,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               </Modal>
             )}
             {showEditCategoryName && categoryToEdit && (
-              <Modal onClose={handleCancelEditCategoryName}>
+              <Modal
+                label='Edit category name'
+                onClose={handleCancelEditCategoryName}
+              >
                 <EditCategoryNameForm
                   onSubmit={handleEditCategoryName}
                   originalName={categoryToEdit.categoryName}
@@ -535,7 +550,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               </Modal>
             )}
             {showDeleteConfirmation && categoryToDelete && (
-              <Modal onClose={handleCancelDeleteCategory}>
+              <Modal
+                label='Delete category'
+                onClose={handleCancelDeleteCategory}
+              >
                 <DeleteCategoryConfirmation
                   onConfirm={handleDeleteCategory}
                   categoryName={categoryToDelete.categoryName}
@@ -546,7 +564,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               </Modal>
             )}
             {showAddExpense && categoryToAddExpense && (
-              <Modal onClose={handleCancelAddExpense}>
+              <Modal label='Add expense' onClose={handleCancelAddExpense}>
                 <AddExpenseForm
                   onSubmit={handleAddExpense}
                   yearMonth={yearMonth}
@@ -570,7 +588,10 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
               </Modal>
             )}
             {expenseSuccessData && (
-              <Modal onClose={() => setExpenseSuccessData(null)}>
+              <Modal
+                label='Expense added'
+                onClose={() => setExpenseSuccessData(null)}
+              >
                 <ExpenseSuccessModal
                   expense={expenseSuccessData.expense}
                   categoryName={expenseSuccessData.categoryName}

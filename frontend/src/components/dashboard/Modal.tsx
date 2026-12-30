@@ -1,22 +1,44 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface ModalProps {
   children: ReactNode;
+  label: string;
   onClose: () => void;
 }
-const Modal = ({ children, onClose }: ModalProps) => {
+const Modal = ({ children, label, onClose }: ModalProps) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (!dialog.open) dialog.showModal();
+
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+
   return (
-    <div
-      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-modal='true'
+      aria-label={label}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      className='fixed inset-0 m-0 h-full w-full max-h-full max-w-full border-0 bg-transparent p-4 backdrop:bg-black/50'
     >
       <div
-        onClick={(event) => event.stopPropagation()}
-        className='w-full max-w-md'
+        className='flex min-h-full w-full items-center justify-center'
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
       >
-        {children}
+        <div className='w-full max-w-md'>{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 };
 
