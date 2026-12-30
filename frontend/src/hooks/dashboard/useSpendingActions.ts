@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useAddExpense } from '../spending/useAddExpense';
 import type { BudgetItem } from '../../types/budget';
-import { getDashboardActionErrorMessage } from './dashboardActionUtils';
+import { getDashboardActionErrorMessage } from '../../utils/dashboardActionUtils';
 import { getAmountError } from '../../utils/amountValidation';
 import type { AddExpense } from '../../types/spending';
 import { useDeleteExpense } from '../spending/usesDeleteExpense';

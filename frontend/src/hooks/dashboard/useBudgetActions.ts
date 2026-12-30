@@ -3,7 +3,7 @@ import { useCreateBudget } from '../budget/useCreateBudget';
 import { useCopyBudget } from '../budget/useCopyBudget';
 import { useEditBudget } from '../budget/useEditBudget';
 import type { BudgetItem } from '../../types/budget';
-import { getDashboardActionErrorMessage } from './dashboardActionUtils';
+import { getDashboardActionErrorMessage } from '../../utils/dashboardActionUtils';
 import { getAmountError } from '../../utils/amountValidation';
 
 interface UseBudgetActionsOptions {

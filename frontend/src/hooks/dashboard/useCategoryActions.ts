@@ -3,7 +3,7 @@ import type { BudgetItem } from '../../types/budget';
 import { useCreateCategory } from '../category/useCreateCategory';
 import { useDeleteCategory } from '../category/useDeleteCategory';
 import { useEditCategory } from '../category/useEditCategory';
-import { getDashboardActionErrorMessage } from './dashboardActionUtils';
+import { getDashboardActionErrorMessage } from '../../utils/dashboardActionUtils';
 
 interface UseCategoryActionsOptions {
   yearMonth: string;

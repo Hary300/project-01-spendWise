@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { BudgetItem } from '../../types/budget';
 import { useEditAllocation } from '../allocation/useEditAllocation';
-import { getDashboardActionErrorMessage } from './dashboardActionUtils';
+import { getDashboardActionErrorMessage } from '../../utils/dashboardActionUtils';
 import { getAmountError } from '../../utils/amountValidation';
 
 interface UseAllocationActionsOptions {
