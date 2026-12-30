@@ -434,6 +434,7 @@ const DashboardPage = ({ yearMonth, formattedMonth }: DashboardPageProps) => {
                 availableBudgets={availableBudgets}
                 onCancel={handleCancelCopyBudget}
                 isCopyPending={isCopyPending}
+                currency={user?.currency ?? 'IDR'}
               />
             </Modal>
           )}

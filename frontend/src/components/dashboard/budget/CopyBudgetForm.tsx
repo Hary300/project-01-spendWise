@@ -1,5 +1,6 @@
 import { useSummary } from '../../../hooks/budget/useSummary';
 import type { BudgetItem, NewMonthlyBudget } from '../../../types/budget';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 interface CopyBudgetFormProps {
   sourceMonth: string;
@@ -10,6 +11,7 @@ interface CopyBudgetFormProps {
   availableBudgets: BudgetItem[];
   onCancel: () => void;
   isCopyPending: boolean;
+  currency: string;
 }
 
 const CopyBudgetForm = ({
@@ -21,12 +23,14 @@ const CopyBudgetForm = ({
   availableBudgets,
   onCancel,
   isCopyPending,
+  currency,
 }: CopyBudgetFormProps) => {
   const {
     data: sourceSummary,
     isLoading: isSourceSummaryLoading,
     error: sourceSummaryError,
   } = useSummary({ month: sourceMonth }, sourceMonth !== '');
+
   return (
     <div className='flex w-full flex-col gap-6 rounded-2xl border border-border bg-surface p-6 shadow-xl'>
       <div className='flex flex-col gap-1'>
@@ -111,7 +115,10 @@ const CopyBudgetForm = ({
                     <p className='flex justify-between text-sm'>
                       <span className='text-text-muted'>Total Budget</span>
                       <span className='font-semibold text-text-primary'>
-                        {sourceSummary?.totalBudget}
+                        {formatCurrency(
+                          sourceSummary?.totalBudget ?? 0,
+                          currency
+                        )}
                       </span>
                     </p>
                     <div className='flex flex-col gap-2'>
@@ -133,7 +140,7 @@ const CopyBudgetForm = ({
                                 {category.categoryName}
                               </p>
                               <p className='font-medium text-text-primary'>
-                                {category.amount}
+                                {formatCurrency(category.amount, currency)}
                               </p>
                             </li>
                           ))}
@@ -143,7 +150,10 @@ const CopyBudgetForm = ({
                     <p className='flex justify-between border-t border-border pt-3 text-sm'>
                       <span className='text-text-muted'>Planned Savings</span>
                       <span className='font-semibold text-text-primary'>
-                        {sourceSummary?.plannedSavings}
+                        {formatCurrency(
+                          sourceSummary?.plannedSavings ?? 0,
+                          currency
+                        )}
                       </span>
                     </p>
                   </>
