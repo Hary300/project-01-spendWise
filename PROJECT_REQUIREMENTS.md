@@ -14,7 +14,7 @@ To help individuals manage their monthly budget, monitor spending by category, a
 
 SpendWise is a personal budget management application that allows users to allocate their monthly budget to different spending categories, plan their savings, track the amount spent in each category, and monitor their remaining budget.
 
-SpendWise focuses on budget allocation and spending monitoring rather than recording individual transactions.
+SpendWise records spending entries as an amount and date so it can calculate totals by category. It does not store purchase details such as merchants, descriptions, or receipts.
 
 ---
 
@@ -75,8 +75,10 @@ The MVP includes:
 6. Spending Management
 7. Dashboard
 8. Monthly Navigation
-9. Copy Previous Month's Budget
-10. Overspending Prevention
+9. Copy an Existing Monthly Budget
+10. Currency Preference
+11. Theme Selection
+12. Budget and Spending Warnings
 
 ### 4.2 Out of Scope
 
@@ -85,7 +87,7 @@ The following features are not included in the first version:
 - Bank integration.
 - Automatic bank transaction synchronization.
 - Income tracking.
-- Individual transaction history.
+- Detailed transaction history, such as merchants, descriptions, and receipts. SpendWise does store simple amount-and-date spending entries for category totals.
 - Recurring expenses.
 - Multiple wallets.
 - PDF or Excel export.
@@ -104,6 +106,9 @@ SpendWise supports multiple users through individual accounts.
 Requirements:
 
 - Users can register using an email and password.
+- Users provide a username during registration; username and email must be unique.
+- Usernames are limited to 20 characters; email addresses are limited to 255 characters.
+- Passwords must be between 8 and 128 characters.
 - Registration is open to anyone who has access to the application.
 - Successful registration automatically logs the user in.
 - Users can log in and log out.
@@ -116,41 +121,39 @@ Requirements:
 Requirements:
 
 - Users manually enter their total budget for each month.
+- The total budget must be greater than zero.
 - Each calendar month has its own budget.
 - A new month does not automatically inherit the previous month's budget.
-- If no budget exists for the current month, SpendWise displays a `No Budget Set` state.
+- If no budget exists for the selected month, SpendWise displays a no-budget state.
 - Users can change their monthly budget whenever necessary.
 - Users can create and save a monthly budget before setting up its allocations.
 - Changes to one month's budget do not affect other months.
 
 ### 5.3 Budget Allocation Management
 
-Users can divide their monthly budget into different spending categories and savings.
+Users can divide their monthly budget into different spending categories and savings using fixed amounts.
 
 Requirements:
 
-- Users can allocate their budget using percentages or fixed amounts.
-- Entering a percentage automatically calculates its corresponding amount.
-- Entering an amount automatically calculates its corresponding percentage.
-- Updating one value automatically updates the other.
+- Users enter and edit allocation amounts; percentage entry and automatic percentage conversion are not supported.
 - Savings is included in the total allocation.
-- Total allocation must equal exactly 100% before the budget allocation setup can be marked as complete.
-- Total allocation cannot exceed 100%.
-- Users can save an incomplete allocation setup and continue configuring it later.
+- Users may leave some of the monthly budget unallocated.
+- When users add or edit an allocation, the backend rejects a change that would make total allocations exceed the monthly budget.
+- Reducing the monthly budget below existing allocations can leave the budget over-allocated; the dashboard displays a warning.
 - Users can modify their allocations whenever necessary.
 
 **Example:**
 
 Total Monthly Budget: Rp3,000,000
 
-| Allocation     | Percentage |          Amount |
-| -------------- | ---------: | --------------: |
-| Food           |        35% |     Rp1,050,000 |
-| Transportation |        15% |       Rp450,000 |
-| Shopping       |        10% |       Rp300,000 |
-| Entertainment  |        10% |       Rp300,000 |
-| Savings        |        30% |       Rp900,000 |
-| **Total**      |   **100%** | **Rp3,000,000** |
+| Allocation     |          Amount |
+| -------------- | --------------: |
+| Food           |     Rp1,050,000 |
+| Transportation |       Rp450,000 |
+| Shopping       |       Rp300,000 |
+| Entertainment  |       Rp300,000 |
+| Savings        |       Rp900,000 |
+| **Total**      | **Rp3,000,000** |
 
 ### 5.4 Savings Allocation
 
@@ -159,8 +162,7 @@ Savings are treated as a planned budget allocation, not an expense transaction o
 Requirements:
 
 - Users can allocate a portion of their monthly budget to savings.
-- Savings can be defined using a percentage or a fixed amount.
-- Savings is included in the total 100% allocation.
+- Savings is entered as a fixed amount and is included in total allocations.
 - Each monthly budget can have only one Savings allocation.
 - SpendWise only tracks planned savings.
 - SpendWise does not track actual savings or connect to bank accounts.
@@ -174,29 +176,29 @@ Requirements:
 - Users can create custom categories for a monthly budget.
 - Users can view their categories for each month.
 - Users can edit category names.
+- Users can delete categories.
+- Category names must be unique within a monthly budget.
 - Each category must have a budget allocation.
 - Categories belong to a specific monthly budget.
 - Categories from different months are treated as separate records.
 - Users can create categories from scratch when setting up a new month.
-- Users can also copy categories from the previous month's budget.
+- Users can copy categories as part of copying another existing month's budget.
 - Changes to a category in one month must not affect categories in other months.
 
 Savings is managed separately and is not a regular spending category.
 
 ### 5.6 Spending Management
 
-SpendWise does not record individual purchases or transactions.
-
-Instead, users update the total spending amount for each category.
+SpendWise records each spending entry as an amount and date, then calculates the total spent for its category. It does not capture purchase details such as merchants or descriptions.
 
 Requirements:
 
-- Users can add an additional spending amount to a category.
-- SpendWise automatically adds the new amount to the existing total.
-- Users can directly edit the total spending amount to correct mistakes.
+- Users can add a positive spending amount and select a date within the selected budget month.
+- SpendWise adds the entry to the category's calculated spending total.
+- Users can undo a newly added entry from its confirmation dialog; direct editing of the category's aggregate spent amount is not supported.
 - Spending values start at zero when a new monthly budget is created or copied.
 - Remaining budget is calculated automatically.
-- Spending cannot exceed the allocated amount for its category.
+- Spending may exceed its category allocation; the current backend does not enforce a cumulative category spending limit.
 - Savings does not have a spending amount.
 
 **Formula:**
@@ -236,7 +238,7 @@ Each spending category displays:
 
 The dashboard should remain simple and easy to understand.
 
-If the monthly budget has not been fully allocated, the application should clearly indicate that the budget allocation setup is incomplete.
+The dashboard displays warnings when total allocations exceed the monthly budget or total spending exceeds the monthly budget. It does not display a warning solely because some of the budget remains unallocated.
 
 ### 5.8 Monthly Navigation
 
@@ -248,9 +250,9 @@ Requirements:
 - Users can modify previous months' budget, allocations, categories, and spending data.
 - Changes to one month do not affect other months.
 
-### 5.9 Copy Previous Month's Budget
+### 5.9 Copy an Existing Monthly Budget
 
-When creating a budget for a new month, users can choose to copy the previous month's configuration.
+When viewing a month without a budget, users can choose to copy the configuration from another existing month.
 
 The copied information includes:
 
@@ -263,21 +265,18 @@ Additional requirements:
 
 - Copied categories must be created as new category records for the new month.
 - Category allocations must be associated with the new month's categories.
-- The new month's spending values start at zero.
-- Copying a previous month's budget must not modify the original month's data.
+- The new month starts with no spending entries.
+- Copying a budget must not modify the source month's data.
 - Changes to copied categories or allocations must not affect the original month.
 
-### 5.10 Overspending Prevention
+### 5.10 Overspending Behavior and Warnings
 
-SpendWise prevents users from recording spending beyond the allocated amount of a category.
+The current backend accepts spending entries without comparing the cumulative category spending to its allocation. The dashboard warns when total spending exceeds the monthly budget; it does not prevent the spending entry.
 
-Requirements:
+### 5.11 User Preferences
 
-- Users cannot add spending that exceeds the remaining allocation.
-- Users cannot directly edit the total spending amount to a value greater than the allocated amount.
-- The application displays a clear message when spending exceeds the available budget.
-- Spending values can be corrected by editing the total spent amount.
-- Overspending prevention applies to individual spending categories.
+- Users can select a preferred display currency from IDR, USD, EUR, JPY, MYR, and SGD.
+- Users can switch between light and dark themes.
 
 ---
 
@@ -308,12 +307,15 @@ Requirements:
 
 ### 6.4 Data Integrity
 
-- Total allocation must equal 100% before the allocation setup is marked as complete.
-- Spending must not exceed the allocated amount.
+- Monthly budget amounts must be greater than zero; allocation amounts may be zero or greater; spending entries must be greater than zero.
+- Allocation updates are limited so the resulting total allocation does not exceed the monthly budget. Reducing the budget can leave existing allocations above the new budget, which is shown as a dashboard warning.
+- Spending entries are not currently limited by the remaining category allocation.
 - Remaining must always be calculated from allocated minus spent.
-- Budget and spending values must be valid non-negative amounts.
 - Each monthly budget can have only one Savings allocation.
 - Each category can have only one allocation within its monthly budget.
+- Each category name must be unique within its monthly budget.
+- Category names are limited to 100 characters by the database schema.
+- Spending dates must fall within the selected budget month.
 - Changes must preserve the consistency of budget calculations.
 - Changes to one month's data must not affect another month's data.
 
@@ -333,28 +335,15 @@ Requirements:
 ### 7.1 New User Flow
 
 1. User opens SpendWise.
-2. User registers using email and password.
+2. User registers using a username, email, and password.
 3. Registration succeeds.
 4. User is automatically logged in.
 5. User enters the dashboard.
-6. User starts the initial budget setup.
+6. User creates or copies a monthly budget from the dashboard.
 
 ### 7.2 First-Time Setup
 
-The initial setup is performed step by step:
-
-1. Set Monthly Budget.
-2. Create Expense Categories.
-3. Allocate Budget.
-4. Set Planned Savings.
-5. Complete Budget Setup.
-6. View Dashboard.
-
-The monthly budget can be saved before the allocation setup is completed.
-
-The total allocation must equal 100% before the setup can be marked as complete.
-
-Users can return later to finish an incomplete setup.
+There is no separate setup wizard or completion state. The user creates a monthly budget, then can add categories, edit their allocations, and set planned savings from the dashboard. Allocation setup can remain incomplete, with some of the budget unallocated.
 
 ### 7.3 Returning User Flow
 
@@ -367,41 +356,39 @@ Users can return later to finish an incomplete setup.
 
 ### 7.4 Monthly Budget Flow
 
-- If a budget exists for the current month, SpendWise displays it.
-- If no budget exists, SpendWise displays `No Budget Set`.
+- If a budget exists for the selected month, SpendWise displays it.
+- If no budget exists, SpendWise displays a no-budget state.
 - Users can create a new budget.
-- Users can save a budget before configuring its allocations.
-- Users can create categories from scratch or copy the previous month's configuration.
-- Previous monthly data remains unchanged.
-- Incomplete allocation setup can be continued later.
+- A new monthly budget starts with a zero-amount Savings allocation.
+- Users can create categories from scratch or copy another existing month's configuration.
+- Category and allocation changes are scoped to the selected monthly budget.
 
-### 7.5 Copy Previous Month's Budget Flow
+### 7.5 Copy Existing Budget Flow
 
-1. User selects the option to copy the previous month's budget.
+1. User selects an existing month as the source.
 2. SpendWise copies the total monthly budget.
-3. SpendWise creates new category records using the previous month's category names.
+3. SpendWise creates new category records using the source month's category names.
 4. SpendWise copies the category allocations.
 5. SpendWise copies the planned Savings allocation.
-6. All spending values in the new month start at zero.
-7. The previous month's data remains unchanged.
+6. The new month starts with no spending entries.
+7. The source month's data remains unchanged.
 
 ### 7.6 Acceptance Criteria Summary
 
-| Feature                 | Expected Result                                                            |
-| ----------------------- | -------------------------------------------------------------------------- |
-| Authentication          | Users can register, log in, and log out                                    |
-| User Data               | Each user has separate data                                                |
-| Monthly Budget          | Users can create and modify monthly budgets                                |
-| Budget Allocation       | Total allocation must equal 100% before setup is complete                  |
-| Incomplete Budget Setup | Users can save and continue incomplete allocation setups                   |
-| Savings                 | One planned Savings allocation per month                                   |
-| Categories              | Users can create and manage month-specific categories                      |
-| Category Independence   | Changes to one month's categories do not affect other months               |
-| Spending                | Users can add spending and edit total spending                             |
-| Overspending            | Spending cannot exceed category allocation                                 |
-| Dashboard               | Displays monthly budget and spending overview                              |
-| Monthly Navigation      | Users can view and modify previous months                                  |
-| Copy Budget             | Previous month's configuration can be copied without changing the original |
+| Feature            | Expected Result                                                             |
+| ------------------ | --------------------------------------------------------------------------- |
+| Authentication     | Users register with username, email, and password; log in and log out        |
+| User Data          | Each user's data is isolated                                                 |
+| Monthly Budget     | Users create and modify positive monthly budgets                             |
+| Budget Allocation  | Users allocate fixed amounts; partial allocation is allowed                  |
+| Savings            | One planned Savings allocation per month                                     |
+| Categories         | Users manage month-specific categories with unique names per month           |
+| Spending           | Users add dated spending entries and can undo a newly added entry            |
+| Overspending       | Entries may exceed category allocation; dashboard warns on monthly overspend |
+| Dashboard          | Displays monthly budget, allocation, spending, savings, and remaining totals |
+| Monthly Navigation | Users view and modify budgets for different months                           |
+| Copy Budget        | Another existing month's configuration can be copied without changing source |
+| Preferences        | Users select a display currency and light or dark theme                      |
 
 ---
 
@@ -418,19 +405,19 @@ The following principles guide the development of SpendWise:
 
 ---
 
-## 9. MVP Goal
+## 9. Current MVP
 
-The first version of SpendWise should allow users to:
+The current version of SpendWise allows users to:
 
-- Create an account and log in.
-- Set a monthly budget.
+- Register with a username, email, and password; log in and log out.
+- Set a positive monthly budget.
 - Create custom spending categories for each month.
-- Allocate the monthly budget between spending categories and Savings.
-- Save an incomplete budget setup and finish it later.
-- Update spending amounts by category.
+- Set fixed-amount allocations for categories and planned Savings; leave part of the budget unallocated.
+- Add dated spending entries to categories and undo a newly added entry.
 - Monitor allocated, spent, and remaining amounts.
 - Navigate between months.
-- Copy a previous month's budget configuration without affecting the original month.
+- Copy another existing month's budget configuration without affecting the source month.
+- Select a preferred currency and light or dark theme.
 - Keep personal financial data separate from other users.
 
-**The main goal is to provide a simple but useful application that helps users control their spending and manage their monthly budget effectively.**
+Spending can currently exceed a category allocation. The dashboard warns when total spending exceeds the monthly budget, but the backend does not block the entry.
