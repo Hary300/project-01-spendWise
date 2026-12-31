@@ -30,7 +30,10 @@ const loginLimiter = rateLimit({
 const supportedCurrencies = ['IDR', 'USD', 'EUR', 'JPY', 'MYR', 'SGD'];
 
 const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '1h' });
+  return jwt.sign({ userId }, process.env.JWT_SECRET, {
+    expiresIn: '1h',
+    algorithm: 'HS256',
+  });
 };
 
 router.get('/me', authenticateToken, async (req, res) => {
@@ -272,7 +275,7 @@ router.patch('/username', authenticateToken, async (req, res) => {
 
 router.patch('/currency', authenticateToken, async (req, res) => {
   try {
-    const { currency } = req.body;
+    const { currency } = req.body ?? {};
 
     if (
       typeof currency !== 'string' ||
