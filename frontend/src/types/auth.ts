@@ -20,4 +20,6 @@ export type AuthCurrentUserResponse = Omit<
   'token'
 >;
 
-export type EditCurrencyResponse = Omit<AuthResponse<EditCurrency>, 'token'>;
+export type EditCurrencyResponse = AuthCurrentUserResponse;
+
+export type EditUsernameResponse = AuthCurrentUserResponse;

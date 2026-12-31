@@ -6,6 +6,7 @@ import {
   type AuthUserLogin,
   type AuthUserRegister,
   type EditCurrencyResponse,
+  type EditUsernameResponse,
 } from '../types/auth';
 import { setToken } from './token.service';
 
@@ -63,6 +64,20 @@ export const editCurrency = async (
 ): Promise<EditCurrencyResponse> => {
   const response = await api.patch<EditCurrencyResponse>(
     '/auth/currency',
+    body
+  );
+  return response.data;
+};
+
+export interface EditUsernameBody {
+  username: string;
+}
+
+export const editUsername = async (
+  body: EditUsernameBody
+): Promise<EditUsernameResponse> => {
+  const response = await api.patch<EditUsernameResponse>(
+    '/auth/username',
     body
   );
   return response.data;
