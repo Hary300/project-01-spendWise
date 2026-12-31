@@ -41,7 +41,10 @@ const SettingPage = () => {
         </p>
         <select
           value={currency}
-          onChange={(e) => setCurrency(e.target.value)}
+          onChange={(e) => {
+            setCurrency(e.target.value);
+            setErrorMessage('');
+          }}
           className='w-full max-w-sm rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-primary'
         >
           <option value='IDR'>IDR - Indonesian Rupiah</option>
