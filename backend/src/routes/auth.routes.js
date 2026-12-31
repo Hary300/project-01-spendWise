@@ -214,6 +214,62 @@ router.post('/login', loginLimiter, async (req, res) => {
   }
 });
 
+router.patch('/username', authenticateToken, async (req, res) => {
+  try {
+    const { username } = req.body ?? {};
+
+    if (typeof username !== 'string') {
+      return res.status(400).json({
+        message: 'Username must be provided as a string',
+      });
+    }
+
+    const cleanUsername = username.trim();
+
+    if (!cleanUsername) {
+      return res.status(400).json({
+        message: 'Username is required',
+      });
+    }
+
+    if (cleanUsername.length > 20) {
+      return res.status(400).json({
+        message: 'Username should not be more than 20 characters',
+      });
+    }
+
+    const result = await pool.query(
+      'UPDATE users SET username = $1 WHERE id = $2 RETURNING id, username, email, currency',
+      [cleanUsername, req.user.userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: 'User not found',
+      });
+    }
+
+    const user = result.rows[0];
+
+    return res.status(200).json({
+      message: 'Username edited successfully',
+      user,
+    });
+  } catch (error) {
+    console.error('Error editing username:', error);
+
+    if (error.code === '23505') {
+      return res.status(409).json({
+        message: 'Username already taken',
+      });
+    }
+
+    return res.status(500).json({
+      message: 'Internal server error',
+    });
+  }
+});
+
 router.patch('/currency', authenticateToken, async (req, res) => {
   try {
     const { currency } = req.body;
