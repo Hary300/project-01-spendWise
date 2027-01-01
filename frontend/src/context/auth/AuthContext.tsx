@@ -7,6 +7,8 @@ interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isAuthRequestError: boolean;
+  retryAuth: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (
     username: string,

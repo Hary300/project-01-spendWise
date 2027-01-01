@@ -12,10 +12,13 @@ interface AuthProviderProps {
 }
 
 const AuthProvider = ({ children }: AuthProviderProps) => {
-  const { data, isLoading, error } = useCurrentUser();
+  const { data, isLoading, error, isError, refetch } = useCurrentUser();
 
   const user = data ?? null;
   const isAuthenticated = user !== null;
+
+  const isAuthRequestError =
+    isError && !(isAxiosError(error) && error.response?.status === 401);
 
   const { mutateAsync: loginMutation, isPending: isLoginPending } = useLogin();
   const { mutateAsync: registerMutation, isPending: isRegisterPending } =
@@ -71,6 +74,10 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     queryClient.setQueryData(['currentUser'], null);
   };
 
+  const retryAuth = async () => {
+    await refetch();
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -82,6 +89,8 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
         isLoading,
         isLoginPending,
         isRegisterPending,
+        isAuthRequestError,
+        retryAuth,
       }}
     >
       {children}
