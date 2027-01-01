@@ -30,7 +30,7 @@ app.use(express.json({ limit: '10kb' }));
 const PORT = process.env.PORT || 5000;
 
 app.get('/api', (req, res) => {
-  res.json({
+  res.status(200).json({
     message: 'SpendWise API is running',
   });
 });
