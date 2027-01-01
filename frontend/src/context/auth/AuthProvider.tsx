@@ -28,6 +28,9 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     if (isAxiosError(error) && error.response?.status === 401) {
       removeToken();
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== 'currentUser',
+      });
       queryClient.setQueryData(['currentUser'], null);
     }
   }, [queryClient, error]);
@@ -38,12 +41,18 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     const remainingTime = tokenExpiration - Date.now();
     if (remainingTime <= 0) {
       removeToken();
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== 'currentUser',
+      });
       queryClient.setQueryData(['currentUser'], null);
       return;
     }
 
     const timer = setTimeout(() => {
       removeToken();
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== 'currentUser',
+      });
       queryClient.setQueryData(['currentUser'], null);
     }, remainingTime);
 
